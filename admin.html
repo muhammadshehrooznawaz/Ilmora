@@ -1,0 +1,227 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Admin Dashboard | Ilmora</title>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<div class="admin-layout">
+
+    <!-- SIDEBAR -->
+    <aside class="admin-sidebar">
+
+        <a href="index.html" class="admin-logo">
+            Ilmora<span>.</span>
+        </a>
+
+        <p class="admin-menu-title">MAIN MENU</p>
+
+
+<nav class="admin-menu">
+    <a href="admin.html" class="active">📊 Dashboard</a>
+    <a href="students.html">👥 Students</a>
+    <a href="admin-courses.html">📚 Courses</a>
+    <a href="admin-enrollments.html">📝 Enrollments</a>
+    <a href="admin-notes.html">📖 Study Notes</a>
+    <a href="admin-messages.html">✉️ Messages</a>
+</nav>
+
+
+        <div class="admin-sidebar-bottom">
+            <a href="index.html">🌐 Visit Website</a>
+            <a href="login.html">↪ Logout</a>
+        </div>
+
+    </aside>
+
+
+    <!-- MAIN CONTENT -->
+    <main class="admin-main">
+
+        <!-- TOP BAR -->
+        <header class="admin-topbar">
+
+            <div>
+                <h2>Admin Dashboard</h2>
+                <p>Welcome to Ilmora Administration Panel</p>
+            </div>
+
+            <div class="admin-profile">
+                <div class="admin-avatar">A</div>
+                <div>
+                    <strong>Administrator</strong>
+                    <span>Admin</span>
+                </div>
+            </div>
+
+        </header>
+
+
+        <!-- WELCOME -->
+        <section class="admin-welcome">
+            <div>
+                <span>OVERVIEW</span>
+                <h1>Welcome, Administrator!</h1>
+                <p>Manage your educational platform from one place.</p>
+            </div>
+        </section>
+
+
+        <!-- STATISTICS -->
+        <section class="admin-stats">
+
+            <div class="admin-stat-card">
+                <span>👥</span>
+                <p>Total Students</p>
+                <h2>05</h2>
+                <small>Registered Students</small>
+            </div>
+
+            <div class="admin-stat-card">
+                <span>📚</span>
+                <p>Total Courses</p>
+                <h2>06</h2>
+                <small>Available Courses</small>
+            </div>
+
+            <div class="admin-stat-card">
+                <span>📝</span>
+                <p>Enrollments</p>
+                <h2>05</h2>
+                <small>Total Registrations</small>
+            </div>
+
+            <div class="admin-stat-card">
+                <span>✉️</span>
+                <p>Messages</p>
+                <h2>05</h2>
+                <small>Contact Requests</small>
+            </div>
+
+        </section>
+
+
+        <!-- MANAGEMENT -->
+        <section class="admin-management">
+
+            <div class="admin-section-heading">
+                <div>
+                    <span>PLATFORM MANAGEMENT</span>
+                    <h2>Manage Your Website</h2>
+                </div>
+            </div>
+
+
+            <div class="admin-management-grid">
+
+                <div class="admin-management-card" id="students">
+                    <span>👥</span>
+                    <h3>Student Management</h3>
+                    <p>View and manage student accounts.</p>
+                    <a href="students.html">Manage Students →</a>
+                </div>
+
+                <div class="admin-management-card" id="courses">
+                    <span>📚</span>
+                    <h3>Course Management</h3>
+                    <p>Organize and manage educational courses.</p>
+                    <a href="admin-courses.html">Manage Courses →</a>
+                </div>
+
+                <div class="admin-management-card" id="enrollments">
+                    <span>📝</span>
+                    <h3>Enrollment Management</h3>
+                    <p>Review student enrollment records.</p>
+                    <a href="admin-enrollments.html">Manage Enrollments →</a>
+                </div>
+
+                <div class="admin-management-card" id="notes">
+                    <span>📖</span>
+                    <h3>Study Notes Management</h3>
+                    <p>Manage educational notes and resources.</p>
+                    <a href="admin-notes.html">Manage Study Notes →</a>
+                </div>
+
+                <div class="admin-management-card" id="messages">
+                    <span>✉️</span>
+                    <h3>Message Management</h3>
+                    <p>Review messages submitted through contact.</p>
+                    <a href="admin-messages.html">Manage Messages →</a>
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- RECENT ACTIVITY -->
+        <section class="admin-activity">
+
+            <div class="admin-section-heading">
+                <div>
+                    <span>ACTIVITY</span>
+                    <h2>Recent Activity</h2>
+                </div>
+            </div>
+
+           <div class="admin-activity-list">
+
+    <div class="admin-activity-item">
+        <div class="admin-activity-icon">👤</div>
+        <div class="admin-activity-details">
+            <h3>New Student Registered</h3>
+            <p>Muhammad Ali joined Ilmora.</p>
+        </div>
+        <span class="admin-activity-time">01 Dec 2026</span>
+    </div>
+
+    <div class="admin-activity-item">
+        <div class="admin-activity-icon">📝</div>
+        <div class="admin-activity-details">
+            <h3>New Enrollment</h3>
+            <p>Ahmed Khan enrolled in Data Science.</p>
+        </div>
+        <span class="admin-activity-time">02 Dec 2026</span>
+    </div>
+
+    <div class="admin-activity-item">
+        <div class="admin-activity-icon">✉️</div>
+        <div class="admin-activity-details">
+            <h3>New Message Received</h3>
+            <p>Ali Ahmed sent a course inquiry.</p>
+        </div>
+        <span class="admin-activity-time">03 Dec 2026</span>
+    </div>
+
+    <div class="admin-activity-item">
+        <div class="admin-activity-icon">📚</div>
+        <div class="admin-activity-details">
+            <h3>New Course Enrollment</h3>
+            <p>Hamza Ali enrolled in HTML & CSS.</p>
+        </div>
+        <span class="admin-activity-time">04 Dec 2026</span>
+    </div>
+
+</div>
+
+        </section>
+
+
+        <!-- FOOTER -->
+        <footer class="admin-footer">
+            <p>© 2026 Ilmora. All Rights Reserved.</p>
+        </footer>
+
+    </main>
+
+</div>
+
+</body>
+</html>

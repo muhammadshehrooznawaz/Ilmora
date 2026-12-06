@@ -1,0 +1,183 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Messages Management | Ilmora</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<div class="admin-layout">
+
+    <!-- SIDEBAR -->
+    <aside class="admin-sidebar">
+        <a href="index.html" class="admin-logo">Ilmora.</a>
+
+        <p class="admin-menu-title">MAIN MENU</p>
+
+       
+<nav class="admin-menu">
+    <a href="admin.html">📊 Dashboard</a>
+    <a href="students.html">👥 Students</a>
+    <a href="admin-courses.html">📚 Courses</a>
+    <a href="admin-enrollments.html">📝 Enrollments</a>
+    <a href="admin-notes.html">📖 Study Notes</a>
+    <a href="admin-messages.html" class="active">✉️ Messages</a>
+</nav>
+
+
+        <div class="admin-sidebar-bottom">
+            <a href="index.html">Visit Website</a>
+            <a href="login.html">Logout</a>
+        </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="admin-main">
+
+        <header class="admin-topbar">
+            <h2>Messages Management</h2>
+
+            <div class="admin-profile">
+                <div class="admin-avatar">A</div>
+                <span>Administrator</span>
+            </div>
+        </header>
+
+        <!-- PAGE INTRO -->
+        <section class="admin-welcome">
+            <h1>Manage Messages</h1>
+            <p>View and organize messages received from website visitors.</p>
+        </section>
+
+        <!-- MESSAGE STATS -->
+        <section class="admin-stats">
+
+            <div class="admin-stat-card">
+                <h3>05</h3>
+                <p>Total Messages</p>
+            </div>
+
+            <div class="admin-stat-card">
+                <h3>03</h3>
+                <p>Unread Messages</p>
+            </div>
+
+            <div class="admin-stat-card">
+                <h3>02</h3>
+                <p>Read Messages</p>
+            </div>
+
+        </section>
+
+        <!-- MESSAGES TABLE -->
+        <section class="admin-activity">
+
+            <div class="admin-section-heading">
+                <h2>All Messages</h2>
+                <span>Visitor Inquiries</span>
+            </div>
+
+            <div class="students-table-wrapper">
+
+                <table class="students-table">
+
+                    <thead>
+                        <tr>
+                            <th>Sender Name</th>
+                            <th>Email Address</th>
+                            <th>Subject</th>
+                            <th>Received Date</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        <tr>
+                            <td>Ali Ahmed</td>
+                            <td>ali@example.com</td>
+                            <td>Course Information</td>
+                            <td>01 Dec 2026</td>
+                            <td><span class="student-status inactive">Unread</span></td>
+                            <td>
+    <button type="button" class="view-message-btn">View</button>
+    <button type="button" class="read-message-btn">Mark as Read</button>
+    <button type="button" class="delete-btn">Delete</button>
+</td>
+                        </tr>
+
+                        <tr>
+                            <td>Usman Khan</td>
+                            <td>usman@example.com</td>
+                            <td>Python Course Inquiry</td>
+                            <td>02 Dec 2026</td>
+                            <td><span class="student-status active">Read</span></td>
+                            <td>
+    <button type="button" class="view-message-btn">View</button>
+    <button type="button" class="read-message-btn">Mark as Read</button>
+    <button type="button" class="delete-btn">Delete</button>
+</td>
+                        </tr>
+
+                        <tr>
+                            <td>Hamza Raza</td>
+                            <td>hamza@example.com</td>
+                            <td>Enrollment Problem</td>
+                            <td>03 Dec 2026</td>
+                            <td><span class="student-status inactive">Unread</span></td>
+                            <td>
+    <button type="button" class="view-message-btn">View</button>
+    <button type="button" class="read-message-btn">Mark as Read</button>
+    <button type="button" class="delete-btn">Delete</button>
+</td>
+                        </tr>
+
+                        <tr>
+                            <td>Ahmed Bilal</td>
+                            <td>ahmed@example.com</td>
+                            <td>General Question</td>
+                            <td>04 Dec 2026</td>
+                            <td><span class="student-status active">Read</span></td>
+                            <td>
+    <button type="button" class="view-message-btn">View</button>
+    <button type="button" class="read-message-btn">Mark as Read</button>
+    <button type="button" class="delete-btn">Delete</button>
+</td>
+                        </tr>
+
+                        <tr>
+                            <td>Muhammad Hassan</td>
+                            <td>hassan@example.com</td>
+                            <td>Study Notes Request</td>
+                            <td>05 Dec 2026</td>
+                            <td><span class="student-status inactive">Unread</span></td>
+                            <td>
+    <button type="button" class="view-message-btn">View</button>
+    <button type="button" class="read-message-btn">Mark as Read</button>
+    <button type="button" class="delete-btn">Delete</button>
+</td>
+                        </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+        <footer class="admin-footer">
+            <p>© 2026 Ilmora. All Rights Reserved.</p>
+        </footer>
+
+    </main>
+
+</div>
+<script src="js/script.js"></script>
+</body>
+</html>

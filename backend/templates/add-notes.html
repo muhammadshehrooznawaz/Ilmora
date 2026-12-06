@@ -1,0 +1,149 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add Study Notes | Ilmora</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+<div class="admin-layout">
+
+    <!-- SIDEBAR -->
+    <aside class="admin-sidebar">
+        <a href="index.html" class="admin-logo">Ilmora<span>.</span></a>
+
+        <p class="admin-menu-title">MAIN MENU</p>
+
+        <nav class="admin-menu">
+            <a href="admin.html">📊 Dashboard</a>
+            <a href="students.html">👥 Students</a>
+            <a href="admin-courses.html">📚 Courses</a>
+            <a href="admin-enrollments.html">📝 Enrollments</a>
+            <a href="admin-notes.html" class="active">📖 Study Notes</a>
+            <a href="admin-messages.html">✉️ Messages</a>
+        </nav>
+
+        <div class="admin-sidebar-bottom">
+            <a href="index.html">🌐 Visit Website</a>
+            <a href="login.html">↪ Logout</a>
+        </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="admin-main">
+
+        <header class="admin-topbar">
+            <h2>Add New Study Notes</h2>
+
+            <div class="admin-profile">
+                <div class="admin-avatar">A</div>
+                <span>Administrator</span>
+            </div>
+        </header>
+
+        <section class="admin-welcome">
+            <h1>Upload Study Material</h1>
+            <p>Add educational notes and PDF resources for students.</p>
+        </section>
+
+        <!-- NOTES FORM -->
+        <section class="add-course-section">
+
+            <div class="add-course-form-box">
+
+                <div class="admin-section-heading">
+                    <h2>Study Notes Information</h2>
+                </div>
+
+                <form class="add-course-form" id="addNotesForm">
+
+                    <div class="add-course-field">
+                        <label for="noteTitle">Note Title</label>
+                        <input type="text" id="noteTitle"
+                               placeholder="Enter notes title" required>
+                    </div>
+
+                    <div class="add-course-row">
+
+                        <div class="add-course-field">
+                            <label for="noteSubject">Subject</label>
+                            <select id="noteSubject" required>
+                                <option value="">Select Subject</option>
+                                <option>Programming</option>
+                                <option>Web Development</option>
+                                <option>Data Science</option>
+                                <option>Database</option>
+                                <option>Graphic Design</option>
+                                <option>Artificial Intelligence</option>
+                            </select>
+                        </div>
+
+                        <div class="add-course-field">
+                            <label for="noteCourse">Related Course</label>
+                            <select id="noteCourse" required>
+                                <option value="">Select Course</option>
+                                <option>Python Programming</option>
+                                <option>HTML & CSS</option>
+                                <option>Graphic Design</option>
+                                <option>Data Science</option>
+                                <option>Database & SQL</option>
+                                <option>Artificial Intelligence</option>
+                            </select>
+                        </div>
+
+                    </div>
+
+                    <div class="add-course-field">
+                        <label for="noteDescription">Description</label>
+                        <textarea id="noteDescription" rows="5"
+                                  placeholder="Write notes description..." required></textarea>
+                    </div>
+
+                    <div class="add-course-field">
+                        <label for="noteFile">Upload PDF File</label>
+                        <input type="file" id="noteFile" accept=".pdf,application/pdf">
+                    </div>
+
+                    <div class="add-course-field">
+                        <label for="noteStatus">Publication Status</label>
+                        <select id="noteStatus">
+                            <option>Published</option>
+                            <option>Draft</option>
+                        </select>
+                    </div>
+
+                    <div class="add-course-buttons">
+
+                        <a href="admin-notes.html" class="cancel-course-btn">
+                            Cancel
+                        </a>
+
+                        <button type="submit" class="save-course-btn">
+                            Save Study Notes
+                        </button>
+
+                    </div>
+
+                    <p id="notesStatusMessage"></p>
+
+                </form>
+
+            </div>
+
+        </section>
+
+        <footer class="admin-footer">
+            <p>© 2026 Ilmora. All Rights Reserved.</p>
+        </footer>
+
+    </main>
+
+</div>
+
+<script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>

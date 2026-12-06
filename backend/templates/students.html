@@ -1,0 +1,177 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Students Management | Ilmora</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+<div class="admin-layout">
+
+    <!-- SIDEBAR -->
+    <aside class="admin-sidebar">
+        <a href="index.html" class="admin-logo">Ilmora.</a>
+
+        <p class="admin-menu-title">MAIN MENU</p>
+
+        
+<nav class="admin-menu">
+    <a href="admin.html">📊 Dashboard</a>
+    <a href="students.html" class="active">👥 Students</a>
+    <a href="admin-courses.html">📚 Courses</a>
+    <a href="admin-enrollments.html">📝 Enrollments</a>
+    <a href="admin-notes.html">📖 Study Notes</a>
+    <a href="admin-messages.html">✉️ Messages</a>
+</nav>
+
+
+        <div class="admin-sidebar-bottom">
+            <a href="index.html">Visit Website</a>
+            <a href="login.html">Logout</a>
+        </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="admin-main">
+
+        <header class="admin-topbar">
+            <h2>Students Management</h2>
+            <div class="admin-profile">
+                <div class="admin-avatar">A</div>
+                <span>Administrator</span>
+            </div>
+        </header>
+
+        <section class="admin-welcome">
+            <h1>Manage Students</h1>
+            <p>View and manage all registered students on Ilmora.</p>
+        </section>
+
+        <!-- STUDENT STATS -->
+        <section class="admin-stats">
+
+            <div class="admin-stat-card">
+                <h3>05</h3>
+                <p>Total Students</p>
+            </div>
+
+            <div class="admin-stat-card">
+                <h3>03</h3>
+                <p>Active Students</p>
+            </div>
+
+            <div class="admin-stat-card">
+                <h3>02</h3>
+                <p>Inactive Students</p>
+            </div>
+
+        </section>
+
+        <!-- STUDENT TABLE -->
+        <section class="admin-activity">
+
+            <div class="admin-section-heading">
+                <h2>All Students</h2>
+                <span>Student Records</span>
+            </div>
+
+            <div class="students-table-wrapper">
+                <table class="students-table">
+
+                    <thead>
+                        <tr>
+                            <th>Student</th>
+                            <th>Email Address</th>
+                            <th>Course</th>
+                            <th>Join Date</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        <tr>
+                            <td>Muhammad Ali</td>
+                            <td>ali@example.com</td>
+                            <td>Python</td>
+                            <td>01 Dec 2026</td>
+                            <td><span class="student-status active">Active</span></td>
+                            <td>
+    <button type="button" class="view-student-btn">View</button>
+    <button type="button" class="edit-btn">Edit</button>
+    <button type="button" class="delete-btn">Delete</button>
+</td>
+                        </tr>
+
+                        <tr>
+                            <td>Ahmed Khan</td>
+                            <td>ahmed@example.com</td>
+                            <td>Data Science</td>
+                            <td>02 Dec 2026</td>
+                            <td><span class="student-status active">Active</span></td>
+                            <td>
+    <button type="button" class="view-student-btn">View</button>
+    <button type="button" class="edit-btn">Edit</button>
+    <button type="button" class="delete-btn">Delete</button>
+</td>
+                        </tr>
+
+                        <tr>
+                            <td>Usman Raza</td>
+                            <td>usman@example.com</td>
+                            <td>Graphic Design</td>
+                            <td>03 Dec 2026</td>
+                            <td><span class="student-status inactive">Inactive</span></td>
+                            <td>
+    <button type="button" class="view-student-btn">View</button>
+    <button type="button" class="edit-btn">Edit</button>
+    <button type="button" class="delete-btn">Delete</button>
+</td>
+                        </tr>
+
+                        <tr>
+                            <td>Hamza Ali</td>
+                            <td>hamza@example.com</td>
+                            <td>HTML & CSS</td>
+                            <td>04 Dec 2026</td>
+                            <td><span class="student-status active">Active</span></td>
+                            <td>
+    <button type="button" class="view-student-btn">View</button>
+    <button type="button" class="edit-btn">Edit</button>
+    <button type="button" class="delete-btn">Delete</button>
+</td>
+                        </tr>
+
+                        <tr>
+                            <td>Bilal Ahmed</td>
+                            <td>bilal@example.com</td>
+                            <td>Database & SQL</td>
+                            <td>05 Dec 2026</td>
+                            <td><span class="student-status inactive">Inactive</span></td>
+                            <td>
+    <button type="button" class="view-student-btn">View</button>
+    <button type="button" class="edit-btn">Edit</button>
+    <button type="button" class="delete-btn">Delete</button>
+</td>
+                        </tr>
+                    </tbody>
+
+                </table>
+            </div>
+
+        </section>
+
+        <footer class="admin-footer">
+            <p>© 2026 Ilmora. All Rights Reserved.</p>
+        </footer>
+
+    </main>
+
+</div>
+<script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>

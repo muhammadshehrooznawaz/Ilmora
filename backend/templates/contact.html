@@ -1,0 +1,188 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Contact Us | Ilmora</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+<!-- NAVIGATION -->
+<header class="header">
+    <nav class="navbar container">
+
+        <a href="index.html" class="logo">
+            Ilmora<span>.</span>
+        </a>
+
+        <ul class="nav-links">
+            <li><a href="index.html">Home</a></li>
+            <li><a href="courses.html">Courses</a></li>
+            <li><a href="notes.html">Study Notes</a></li>
+            <li><a href="about.html">About</a></li>
+            <li><a href="contact.html">Contact</a></li>
+        </ul>
+
+        <div class="nav-buttons">
+    <a href="login.html" class="login-btn">Login</a>
+    <a href="signup.html" class="btn btn-primary">Get Started</a>
+</div>
+
+    </nav>
+</header>
+
+<!-- CONTACT HERO -->
+<section class="contact-hero">
+
+    <span>GET IN TOUCH</span>
+
+    <h1>Contact Ilmora</h1>
+
+    <p>
+        Have a question, suggestion or feedback?
+        We would love to hear from you.
+    </p>
+
+</section>
+
+<!-- CONTACT SECTION -->
+<section class="contact-section">
+
+    <div class="contact-container">
+
+        <!-- CONTACT INFORMATION -->
+        <div class="contact-info">
+
+            <h2>Let's Talk</h2>
+
+            <p>
+                Have questions about our courses or study materials?
+                Send us a message.
+            </p>
+
+            <div class="contact-detail">
+                <span>📧</span>
+                <div>
+                    <h3>Email</h3>
+                    <p>support@ilmora.com</p>
+                </div>
+            </div>
+
+            <div class="contact-detail">
+                <span>🌍</span>
+                <div>
+                    <h3>Our Platform</h3>
+                    <p>Online Educational Platform</p>
+                </div>
+            </div>
+
+            <div class="contact-detail">
+                <span>⏰</span>
+                <div>
+                    <h3>Support</h3>
+                    <p>Send us your queries anytime.</p>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- CONTACT FORM -->
+        <div class="contact-form-box">
+
+            <h2>Send Us a Message</h2>
+
+            <form id="contactForm">
+
+                <label for="name">Full Name</label>
+                <input
+                    type="text"
+                    id="name"
+                    placeholder="Enter your name"
+                    required
+                >
+
+                <label for="email">Email Address</label>
+                <input
+                    type="email"
+                    id="email"
+                    placeholder="Enter your email"
+                    required
+                >
+
+                <label for="subject">Subject</label>
+                <input
+                    type="text"
+                    id="subject"
+                    placeholder="Enter message subject"
+                    required
+                >
+
+                <label for="message">Your Message</label>
+                <textarea
+                    id="message"
+                    rows="5"
+                    placeholder="Write your message here..."
+                    required
+                ></textarea>
+
+                <button type="submit" class="send-btn">
+                    Send Message
+                </button>
+
+                <p id="formStatus" role="status"></p>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</section>
+
+<!-- FOOTER -->
+<footer class="footer">
+
+    <div class="footer-content container">
+
+        <div>
+            <h2 class="footer-logo">Ilmora<span>.</span></h2>
+            <p>Learn. Grow. Succeed.</p>
+            <p>Education for everyone, everywhere.</p>
+        </div>
+
+        <div class="footer-links">
+            <a href="privacy.html">Privacy Policy</a>
+<a href="terms.html">Terms & Conditions</a>
+
+            <div>
+                <h3>Quick Links</h3>
+                <a href="index.html">Home</a>
+                <a href="courses.html">Courses</a>
+                <a href="notes.html">Study Notes</a>
+            </div>
+
+            <div>
+                <h3>Information</h3>
+                <a href="about.html">About Us</a>
+                <a href="contact.html">Contact Us</a>
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="copyright">
+        <p>© 2026 Ilmora. All Rights Reserved.</p>
+    </div>
+
+</footer>
+
+<script src="{{ url_for('static', filename='js/script.js') }}"></script>
+
+</body>
+</html>

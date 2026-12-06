@@ -1,0 +1,183 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Enrollments Management | Ilmora</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+<div class="admin-layout">
+
+    <!-- SIDEBAR -->
+    <aside class="admin-sidebar">
+        <a href="index.html" class="admin-logo">Ilmora.</a>
+
+        <p class="admin-menu-title">MAIN MENU</p>
+
+
+<nav class="admin-menu">
+    <a href="admin.html">📊 Dashboard</a>
+    <a href="students.html">👥 Students</a>
+    <a href="admin-courses.html">📚 Courses</a>
+    <a href="admin-enrollments.html" class="active">📝 Enrollments</a>
+    <a href="admin-notes.html">📖 Study Notes</a>
+    <a href="admin-messages.html">✉️ Messages</a>
+</nav>
+
+
+        <div class="admin-sidebar-bottom">
+            <a href="index.html">Visit Website</a>
+            <a href="login.html">Logout</a>
+        </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="admin-main">
+
+        <header class="admin-topbar">
+            <h2>Enrollments Management</h2>
+
+            <div class="admin-profile">
+                <div class="admin-avatar">A</div>
+                <span>Administrator</span>
+            </div>
+        </header>
+
+        <!-- PAGE INTRO -->
+        <section class="admin-welcome">
+            <h1>Manage Enrollments</h1>
+            <p>View student course registrations and enrollment records.</p>
+        </section>
+
+        <!-- ENROLLMENT STATS -->
+        <section class="admin-stats">
+
+            <div class="admin-stat-card">
+                <h3>05</h3>
+                <p>Total Enrollments</p>
+            </div>
+
+            <div class="admin-stat-card">
+                <h3>03</h3>
+                <p>Approved</p>
+            </div>
+
+            <div class="admin-stat-card">
+                <h3>02</h3>
+                <p>Pending</p>
+            </div>
+
+        </section>
+
+        <!-- ENROLLMENTS TABLE -->
+        <section class="admin-activity">
+
+            <div class="admin-section-heading">
+                <h2>All Enrollments</h2>
+                <span>Enrollment Records</span>
+            </div>
+
+            <div class="students-table-wrapper">
+
+                <table class="students-table">
+
+                    <thead>
+                        <tr>
+                            <th>Student Name</th>
+                            <th>Course Name</th>
+                            <th>Enrollment Date</th>
+                            <th>Payment</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        <tr>
+                            <td>Muhammad Ali</td>
+                            <td>Python Programming</td>
+                            <td>01 Dec 2026</td>
+                            <td>Free</td>
+                            <td><span class="student-status active">Approved</span></td>
+                            <td>
+    <button type="button" class="approve-btn">Approve</button>
+    <button type="button" class="reject-btn">Reject</button>
+    <button type="button" class="delete-btn">Delete</button>
+</td>
+                        </tr>
+
+                        <tr>
+                            <td>Ahmed Khan</td>
+                            <td>Data Science</td>
+                            <td>02 Dec 2026</td>
+                            <td>Paid</td>
+                            <td><span class="student-status active">Approved</span></td>
+                            <td>
+    <button type="button" class="approve-btn">Approve</button>
+    <button type="button" class="reject-btn">Reject</button>
+    <button type="button" class="delete-btn">Delete</button>
+</td>
+                        </tr>
+
+                        <tr>
+                            <td>Usman Raza</td>
+                            <td>Graphic Design</td>
+                            <td>03 Dec 2026</td>
+                            <td>Pending</td>
+                            <td><span class="student-status inactive">Pending</span></td>
+                            <td>
+    <button type="button" class="approve-btn">Approve</button>
+    <button type="button" class="reject-btn">Reject</button>
+    <button type="button" class="delete-btn">Delete</button>
+</td>
+                        </tr>
+
+                        <tr>
+                            <td>Hamza Ali</td>
+                            <td>HTML & CSS</td>
+                            <td>04 Dec 2026</td>
+                            <td>Free</td>
+                            <td><span class="student-status active">Approved</span></td>
+                            <td>
+    <button type="button" class="approve-btn">Approve</button>
+    <button type="button" class="reject-btn">Reject</button>
+    <button type="button" class="delete-btn">Delete</button>
+</td>
+                        </tr>
+
+                        <tr>
+                            <td>Bilal Ahmed</td>
+                            <td>Database & SQL</td>
+                            <td>05 Dec 2026</td>
+                            <td>Pending</td>
+                            <td><span class="student-status inactive">Pending</span></td>
+                            <td>
+    <button type="button" class="approve-btn">Approve</button>
+    <button type="button" class="reject-btn">Reject</button>
+    <button type="button" class="delete-btn">Delete</button>
+</td>
+                        </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+        <footer class="admin-footer">
+            <p>© 2026 Ilmora. All Rights Reserved.</p>
+        </footer>
+
+    </main>
+
+</div>
+<script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>

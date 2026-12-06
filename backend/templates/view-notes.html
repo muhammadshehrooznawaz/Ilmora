@@ -1,0 +1,247 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Study Notes Viewer | Ilmora</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        /* ILMORA NOTES VIEWER PAGE ONLY */
+
+        .notes-viewer-page .notes-hero {
+            padding: 75px 20px;
+            text-align: center;
+            background: #f3f7fc;
+        }
+
+        .notes-viewer-page .notes-hero span {
+            color: #16a6a1;
+            font-weight: 700;
+            letter-spacing: 2px;
+        }
+
+        .notes-viewer-page .notes-hero h1 {
+            color: #173b75;
+            font-size: 36px;
+            margin: 15px 0;
+        }
+
+        .notes-viewer-page .notes-hero p {
+            color: #666;
+            font-size: 16px;
+        }
+
+        .notes-viewer-page .notes-section {
+            padding: 60px 8%;
+        }
+
+        .notes-viewer-page .notes-heading {
+            text-align: center;
+            margin-bottom: 35px;
+        }
+
+        .notes-viewer-page .notes-heading h2 {
+            color: #173b75;
+            font-size: 28px;
+        }
+
+        .notes-viewer-page .notes-heading p {
+            color: #666;
+            margin-top: 10px;
+        }
+
+        .notes-viewer-page .notes-container {
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+            max-width: 1000px;
+            margin: auto;
+        }
+
+        .notes-viewer-page .note-card {
+            display: flex;
+            align-items: flex-start;
+            gap: 22px;
+            padding: 30px;
+            background: #ffffff;
+            border: 1px solid #e8edf5;
+            border-radius: 12px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.06);
+        }
+
+        .notes-viewer-page .note-icon {
+            font-size: 32px;
+            flex-shrink: 0;
+        }
+
+        .notes-viewer-page .note-card span {
+            color: #16a6a1;
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .notes-viewer-page .note-card h3 {
+            color: #173b75;
+            font-size: 22px;
+            margin: 10px 0 18px;
+        }
+
+        .notes-viewer-page .study-material {
+            color: #444;
+            font-size: 15px;
+            line-height: 1.8;
+        }
+
+        .notes-viewer-page .study-material h4 {
+            color: #173b75;
+            font-size: 18px;
+            margin: 22px 0 10px;
+        }
+
+        .notes-viewer-page .study-material p {
+            margin-bottom: 15px;
+        }
+
+        .notes-viewer-page .study-material ul {
+            padding-left: 25px;
+            margin: 12px 0 20px;
+        }
+
+        .notes-viewer-page .study-material li {
+            margin-bottom: 8px;
+        }
+
+        .notes-viewer-page .study-material pre {
+            background: #172b4d;
+            color: #ffffff;
+            padding: 20px;
+            border-radius: 8px;
+            overflow-x: auto;
+            margin: 15px 0;
+        }
+
+        .notes-viewer-page .study-material code {
+            font-family: Consolas, monospace;
+            font-size: 14px;
+        }
+
+        .notes-viewer-page .back-notes {
+            text-align: center;
+            margin-top: 45px;
+        }
+
+        @media (max-width: 768px) {
+            .notes-viewer-page .notes-hero h1 {
+                font-size: 28px;
+            }
+
+            .notes-viewer-page .notes-section {
+                padding: 40px 5%;
+            }
+
+            .notes-viewer-page .note-card {
+                padding: 20px;
+                gap: 14px;
+            }
+
+            .notes-viewer-page .note-card h3 {
+                font-size: 19px;
+            }
+
+            .notes-viewer-page .study-material {
+                font-size: 14px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- HEADER -->
+    <header class="header">
+        <nav class="navbar container">
+
+            <a href="index.html" class="logo">Ilmora<span>.</span></a>
+
+            <ul class="nav-links">
+                <li><a href="index.html">Home</a></li>
+                <li><a href="courses.html">Courses</a></li>
+                <li><a href="notes.html">Study Notes</a></li>
+                <li><a href="about.html">About</a></li>
+                <li><a href="contact.html">Contact</a></li>
+            </ul>
+
+            <div class="nav-buttons">
+                <a href="login.html" class="login-btn">Login</a>
+                <a href="signup.html" class="btn btn-primary">Get Started</a>
+            </div>
+
+        </nav>
+    </header>
+
+    <!-- NOTES VIEWER -->
+    <main class="notes-viewer-page">
+
+        <section class="notes-hero">
+            <span>ILMORA STUDY RESOURCES</span>
+            <h1 id="noteTitle">Study Notes</h1>
+            <p id="noteDescription">Explore your selected study material.</p>
+        </section>
+
+        <section class="notes-section">
+
+            <div class="notes-heading">
+                <h2>Study Material</h2>
+                <p>Explore your selected topic's study material.</p>
+            </div>
+
+            <div class="notes-container" id="noteContent">
+
+                <div class="note-card">
+                    <div class="note-icon">📚</div>
+
+                    <div>
+                        <h3>Welcome to Ilmora Notes</h3>
+                        <p>
+                            Select a topic from the Study Notes section
+                            to view its material.
+                        </p>
+
+                        <a href="mathematics-notes.html"
+                           id="backNotesLink"
+                           class="explore-link">
+                            ← Back to Mathematics Notes
+                        </a>
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="back-notes">
+                <a href="mathematics-notes.html"
+                   id="backNotesButton"
+                   class="btn btn-primary">
+                    ← Back to Mathematics Notes
+                </a>
+            </div>
+
+        </section>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="footer">
+        <div class="copyright">
+            <p>© 2026 Ilmora. All Rights Reserved.</p>
+        </div>
+    </footer>
+
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+
+</body>
+</html>

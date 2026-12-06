@@ -1,0 +1,204 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Sign Up | Ilmora</title>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<!-- HEADER -->
+<header class="header">
+    <nav class="navbar container">
+
+        <a href="index.html" class="logo">
+            Ilmora<span>.</span>
+        </a>
+
+        <ul class="nav-links">
+            <li><a href="index.html">Home</a></li>
+            <li><a href="courses.html">Courses</a></li>
+            <li><a href="notes.html">Study Notes</a></li>
+            <li><a href="about.html">About</a></li>
+            <li><a href="contact.html">Contact</a></li>
+        </ul>
+
+        <div class="nav-buttons">
+            <a href="login.html" class="login-btn">Login</a>
+            <a href="signup.html" class="btn btn-primary">Get Started</a>
+        </div>
+
+    </nav>
+</header>
+
+
+<!-- SIGNUP SECTION -->
+<section class="signup-section">
+
+    <div class="signup-container">
+
+        <div class="signup-heading">
+
+            <span>JOIN ILMORA</span>
+
+            <h1>Create Your Account</h1>
+
+            <p>
+                Start your learning journey today.
+                Create an account to explore our educational resources.
+            </p>
+
+        </div>
+
+
+        <form class="signup-form" id="signupForm">
+
+            <div class="signup-field">
+                <label for="fullName">Full Name</label>
+
+                <input
+                    type="text"
+                    id="fullName"
+                    placeholder="Enter your full name"
+                    required
+                >
+            </div>
+
+
+            <div class="signup-field">
+                <label for="signupEmail">Email Address</label>
+
+                <input
+                    type="email"
+                    id="signupEmail"
+                    placeholder="Enter your email address"
+                    required
+                >
+            </div>
+
+
+            <div class="signup-field">
+                <label for="signupPhone">Phone Number</label>
+
+                <input
+    type="tel"
+    id="signupPhone"
+    placeholder="Enter your phone number"
+    inputmode="numeric"
+    pattern="[0-9]+"
+    maxlength="15"
+    oninput="this.value = this.value.replace(/[^0-9]/g, '')"
+    required
+>
+            </div>
+
+
+            <div class="signup-field">
+    <label for="signupPassword">Password</label>
+
+    <div class="password-input-wrap">
+        <input
+            type="password"
+            id="signupPassword"
+            placeholder="Create a password"
+            required
+        >
+
+        <button type="button" class="toggle-password"
+    data-target="signupPassword" aria-label="Show password">
+    <svg viewBox="0 0 24 24" width="20" height="20"
+        fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round">
+        <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z"/>
+        <circle cx="12" cy="12" r="3"/>
+    </svg>
+</button>
+    </div>
+</div>
+
+
+            <div class="signup-field">
+    <label for="confirmPassword">Confirm Password</label>
+
+    <div class="password-input-wrap">
+        <input
+            type="password"
+            id="confirmPassword"
+            placeholder="Confirm your password"
+            required
+        >
+
+        <button type="button" class="toggle-password"
+    data-target="confirmPassword" aria-label="Show password">
+    <svg viewBox="0 0 24 24" width="20" height="20"
+        fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round">
+        <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z"/>
+        <circle cx="12" cy="12" r="3"/>
+    </svg>
+</button>
+    </div>
+</div>
+
+
+            <button type="submit" class="signup-submit">
+                Create Account
+            </button>
+<p id="signupStatus"></p>
+
+            <div class="signup-terms">
+    <label>
+        <input type="checkbox" required>
+        I agree to the
+        <a href="terms.html" target="_blank">Terms & Conditions</a>
+        and
+        <a href="privacy.html" target="_blank">Privacy Policy</a>.
+    </label>
+</div>
+
+<p class="signup-login">
+    Already have an account?
+    <a href="login.html">Login Now</a>
+</p>
+
+        </form>
+
+    </div>
+
+</section>
+
+
+<!-- FOOTER -->
+<footer class="footer">
+
+    <div class="footer-content container">
+
+        <div>
+            <h2 class="footer-logo">Ilmora<span>.</span></h2>
+            <p>Learn. Grow. Succeed.</p>
+            <p>Education for everyone, everywhere.</p>
+        </div>
+
+        <div class="footer-links">
+            <a href="index.html">Home</a>
+            <a href="courses.html">Courses</a>
+            <a href="notes.html">Study Notes</a>
+            <a href="about.html">About Us</a>
+            <a href="contact.html">Contact Us</a>
+        </div>
+
+    </div>
+
+    <div class="copyright">
+        <p>© 2026 Ilmora. All Rights Reserved.</p>
+    </div>
+
+</footer>
+<script src="js/script.js"></script>
+</body>
+</html>

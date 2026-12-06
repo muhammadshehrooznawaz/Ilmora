@@ -1,0 +1,211 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Student Dashboard | Ilmora</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+<!-- HEADER -->
+<header class="header">
+    <nav class="navbar container">
+
+        <a href="index.html" class="logo">
+            Ilmora<span>.</span>
+        </a>
+
+        <ul class="nav-links">
+            <li><a href="index.html">Home</a></li>
+            <li><a href="courses.html">Courses</a></li>
+            <li><a href="notes.html">Study Notes</a></li>
+            <li><a href="about.html">About</a></li>
+            <li><a href="contact.html">Contact</a></li>
+        </ul>
+
+        <div class="nav-buttons">
+            <a href="login.html" class="login-btn">Login</a>
+            <a href="signup.html" class="btn btn-primary">Sign Up</a>
+        </div>
+
+    </nav>
+</header>
+
+
+<!-- DASHBOARD HERO -->
+<section class="dashboard-hero">
+
+    <div class="dashboard-welcome">
+        <span>STUDENT DASHBOARD</span>
+
+        <h1>Welcome Back, Student!</h1>
+
+        <p>
+            Continue your learning journey and achieve
+            your educational goals with Ilmora.
+        </p>
+
+        <a href="courses.html" class="btn btn-primary">
+            Explore Courses
+        </a>
+    </div>
+
+</section>
+
+
+<!-- DASHBOARD STATS -->
+<section class="dashboard-stats">
+
+    <div class="dashboard-stat-card">
+        <span>📚</span>
+        <h3>06</h3>
+        <p>Available Courses</p>
+    </div>
+
+    <div class="dashboard-stat-card">
+        <span>🎓</span>
+        <h3>00</h3>
+        <p>Enrolled Courses</p>
+    </div>
+
+    <div class="dashboard-stat-card">
+        <span>🏆</span>
+        <h3>00</h3>
+        <p>Completed Courses</p>
+    </div>
+
+    <div class="dashboard-stat-card">
+        <span>📈</span>
+        <h3>00%</h3>
+        <p>Learning Progress</p>
+    </div>
+
+</section>
+
+
+<!-- MY COURSES -->
+<section class="dashboard-courses">
+
+    <div class="dashboard-section-heading">
+        <div>
+            <span>YOUR LEARNING</span>
+            <h2>My Courses</h2>
+            <p>Continue exploring your favorite subjects.</p>
+        </div>
+
+        <a href="courses.html">View All Courses →</a>
+    </div>
+
+
+    <div class="dashboard-course-grid">
+
+        <div class="dashboard-course-card">
+            <div class="dashboard-course-icon">🐍</div>
+
+            <div class="dashboard-course-info">
+                <span>PROGRAMMING</span>
+                <h3>Python Programming</h3>
+                <p>Learn Python programming fundamentals.</p>
+                <a href="python-course.html">Explore Course →</a>
+            </div>
+        </div>
+
+
+        <div class="dashboard-course-card">
+            <div class="dashboard-course-icon">🌐</div>
+
+            <div class="dashboard-course-info">
+                <span>WEB DEVELOPMENT</span>
+                <h3>HTML & CSS</h3>
+                <p>Learn to create modern websites.</p>
+                <a href="html-css-course.html">Explore Course →</a>
+            </div>
+        </div>
+
+
+        <div class="dashboard-course-card">
+            <div class="dashboard-course-icon">📊</div>
+
+            <div class="dashboard-course-info">
+                <span>DATA SCIENCE</span>
+                <h3>Data Science Basics</h3>
+                <p>Explore data analysis and statistics.</p>
+                <a href="data-science-course.html">Explore Course →</a>
+            </div>
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- QUICK LINKS -->
+<section class="dashboard-quick">
+
+    <div class="dashboard-section-heading">
+        <div>
+            <span>QUICK ACCESS</span>
+            <h2>Explore Ilmora</h2>
+        </div>
+    </div>
+
+
+    <div class="dashboard-quick-grid">
+
+        <a href="courses.html" class="dashboard-quick-card">
+            <span>📚</span>
+            <h3>Browse Courses</h3>
+            <p>Discover new learning opportunities.</p>
+        </a>
+
+        <a href="notes.html" class="dashboard-quick-card">
+            <span>📝</span>
+            <h3>Study Notes</h3>
+            <p>Explore educational notes and resources.</p>
+        </a>
+
+        <a href="about.html" class="dashboard-quick-card">
+            <span>ℹ️</span>
+            <h3>About Ilmora</h3>
+            <p>Learn more about our platform.</p>
+        </a>
+
+    </div>
+
+</section>
+
+
+<!-- FOOTER -->
+<footer class="footer">
+
+    <div class="footer-content container">
+
+        <div>
+            <h2 class="footer-logo">Ilmora<span>.</span></h2>
+            <p>Learn. Grow. Succeed.</p>
+            <p>Education for everyone, everywhere.</p>
+        </div>
+
+        <div class="footer-links">
+            <a href="index.html">Home</a>
+            <a href="courses.html">Courses</a>
+            <a href="notes.html">Study Notes</a>
+            <a href="about.html">About Us</a>
+            <a href="contact.html">Contact Us</a>
+        </div>
+
+    </div>
+
+    <div class="copyright">
+        <p>© 2026 Ilmora. All Rights Reserved.</p>
+    </div>
+
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,195 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Courses Management | Ilmora</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+<div class="admin-layout">
+
+    <!-- SIDEBAR -->
+    <aside class="admin-sidebar">
+        <a href="index.html" class="admin-logo">Ilmora.</a>
+
+        <p class="admin-menu-title">MAIN MENU</p>
+
+        
+<nav class="admin-menu">
+    <a href="admin.html">📊 Dashboard</a>
+    <a href="students.html">👥 Students</a>
+    <a href="admin-courses.html" class="active">📚 Courses</a>
+    <a href="admin-enrollments.html">📝 Enrollments</a>
+    <a href="admin-notes.html">📖 Study Notes</a>
+    <a href="admin-messages.html">✉️ Messages</a>
+</nav>
+
+
+        <div class="admin-sidebar-bottom">
+            <a href="index.html">Visit Website</a>
+            <a href="login.html">Logout</a>
+        </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="admin-main">
+
+        <header class="admin-topbar">
+            <h2>Courses Management</h2>
+
+            <div class="admin-profile">
+                <div class="admin-avatar">A</div>
+                <span>Administrator</span>
+            </div>
+        </header>
+
+        <!-- PAGE INTRO -->
+        <section class="admin-welcome">
+            <h1>Manage Courses</h1>
+            <p>View and organize all educational courses available on Ilmora.</p>
+        </section>
+
+        <!-- COURSE STATS -->
+        <section class="admin-stats">
+
+            <div class="admin-stat-card">
+                <h3>06</h3>
+                <p>Total Courses</p>
+            </div>
+
+            <div class="admin-stat-card">
+                <h3>04</h3>
+                <p>Active Courses</p>
+            </div>
+
+            <div class="admin-stat-card">
+                <h3>02</h3>
+                <p>Coming Soon</p>
+            </div>
+
+        </section>
+
+        <!-- COURSES TABLE -->
+        <section class="admin-activity">
+
+            
+<div class="admin-section-heading">
+    <h2>All Courses</h2>
+
+    <a href="add-course.html" class="save-course-btn">
+        + Add New Course
+    </a>
+</div>
+
+
+            <div class="students-table-wrapper">
+
+                <table class="students-table">
+
+                    <thead>
+                        <tr>
+                            <th>Course Name</th>
+                            <th>Category</th>
+                            <th>Duration</th>
+                            <th>Price</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        <tr>
+                            <td>Python Programming</td>
+                            <td>Programming</td>
+                            <td>8 Weeks</td>
+                            <td>Free</td>
+                            <td><span class="student-status active">Active</span></td>
+                            <td>
+    <button type="button" class="edit-btn">Edit</button>
+    <button type="button" class="delete-btn">Delete</button>
+</td>
+                        </tr>
+
+                        <tr>
+                            <td>HTML & CSS</td>
+                            <td>Web Development</td>
+                            <td>6 Weeks</td>
+                            <td>Free</td>
+                            <td><span class="student-status active">Active</span></td>
+                            <td>
+    <button type="button" class="edit-btn">Edit</button>
+    <button type="button" class="delete-btn">Delete</button>
+</td>
+                        </tr>
+
+                        <tr>
+                            <td>Graphic Design</td>
+                            <td>Design</td>
+                            <td>8 Weeks</td>
+                            <td>Paid</td>
+                            <td><span class="student-status active">Active</span></td>
+                            <td>
+    <button type="button" class="edit-btn">Edit</button>
+    <button type="button" class="delete-btn">Delete</button>
+</td>
+                        </tr>
+
+                        <tr>
+                            <td>Data Science</td>
+                            <td>Technology</td>
+                            <td>12 Weeks</td>
+                            <td>Paid</td>
+                            <td><span class="student-status active">Active</span></td>
+                            <td>
+    <button type="button" class="edit-btn">Edit</button>
+    <button type="button" class="delete-btn">Delete</button>
+</td>
+                        </tr>
+
+                        <tr>
+                            <td>Database & SQL</td>
+                            <td>Database</td>
+                            <td>Coming Soon</td>
+                            <td>---</td>
+                            <td><span class="student-status inactive">Coming Soon</span></td>
+                            <td>
+    <button type="button" class="edit-btn">Edit</button>
+    <button type="button" class="delete-btn">Delete</button>
+</td>
+                        </tr>
+
+                        <tr>
+                            <td>Artificial Intelligence</td>
+                            <td>AI & Technology</td>
+                            <td>Coming Soon</td>
+                            <td>---</td>
+                            <td><span class="student-status inactive">Coming Soon</span></td>
+                            <td>
+    <button type="button" class="edit-btn">Edit</button>
+    <button type="button" class="delete-btn">Delete</button>
+</td>
+                        </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+        <footer class="admin-footer">
+            <p>© 2026 Ilmora. All Rights Reserved.</p>
+        </footer>
+
+    </main>
+
+</div>
+<script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>

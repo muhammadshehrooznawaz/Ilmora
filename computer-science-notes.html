@@ -1,0 +1,236 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Computer Science Notes | Ilmora</title>
+
+    <link rel="stylesheet" href="style.css">
+
+    <style>
+        /* COMPUTER SCIENCE NOTES PAGE */
+
+        .cs-notes-page .notes-hero {
+            padding: 80px 20px;
+            text-align: center;
+            background: #f3f7fc;
+        }
+
+        .cs-notes-page .notes-hero span {
+            color: #16a6a1;
+            font-weight: 700;
+            letter-spacing: 2px;
+        }
+
+        .cs-notes-page .notes-hero h1 {
+            color: #173b75;
+            font-size: 38px;
+            margin: 15px 0;
+        }
+
+        .cs-notes-page .notes-hero p {
+            color: #666;
+            font-size: 16px;
+        }
+
+        .cs-notes-page .notes-section {
+            padding: 60px 8%;
+        }
+
+        .cs-notes-page .notes-heading {
+            text-align: center;
+            margin-bottom: 35px;
+        }
+
+        .cs-notes-page .notes-heading h2 {
+            color: #173b75;
+            font-size: 28px;
+        }
+
+        .cs-notes-page .notes-heading p {
+            color: #666;
+            margin-top: 10px;
+        }
+
+        .cs-notes-page .notes-container {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 25px;
+            max-width: 1100px;
+            margin: auto;
+        }
+
+        .cs-notes-page .note-card {
+            display: flex;
+            align-items: flex-start;
+            gap: 20px;
+            padding: 28px;
+            background: #ffffff;
+            border-radius: 12px;
+            border: 1px solid #edf0f5;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.07);
+            transition: 0.3s ease;
+        }
+
+        .cs-notes-page .note-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(23, 59, 117, 0.12);
+        }
+
+        .cs-notes-page .note-icon {
+            font-size: 35px;
+            flex-shrink: 0;
+        }
+
+        .cs-notes-page .note-card span {
+            color: #16a6a1;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .cs-notes-page .note-card h3 {
+            color: #173b75;
+            margin: 10px 0;
+            font-size: 20px;
+        }
+
+        .cs-notes-page .note-card p {
+            color: #666;
+            line-height: 1.6;
+            margin-bottom: 15px;
+        }
+
+        .cs-notes-page .note-card a {
+            display: inline-block;
+            color: #16a6a1;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .cs-notes-page .note-card a:hover {
+            color: #173b75;
+        }
+
+        .cs-notes-page .back-notes {
+            margin-top: 45px;
+            text-align: center;
+        }
+
+        @media (max-width: 768px) {
+            .cs-notes-page .notes-container {
+                grid-template-columns: 1fr;
+            }
+
+            .cs-notes-page .notes-hero h1 {
+                font-size: 28px;
+            }
+
+            .cs-notes-page .notes-section {
+                padding: 40px 5%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header class="header">
+    <nav class="navbar container">
+
+        <a href="index.html" class="logo">Ilmora<span>.</span></a>
+
+        <ul class="nav-links">
+            <li><a href="index.html">Home</a></li>
+            <li><a href="courses.html">Courses</a></li>
+            <li><a href="notes.html">Study Notes</a></li>
+            <li><a href="about.html">About</a></li>
+            <li><a href="contact.html">Contact</a></li>
+        </ul>
+
+        <div class="nav-buttons">
+            <a href="login.html" class="login-btn">Login</a>
+            <a href="signup.html" class="btn btn-primary">Get Started</a>
+        </div>
+
+    </nav>
+</header>
+
+<main class="cs-notes-page">
+
+    <section class="notes-hero">
+        <span>COMPUTER SCIENCE</span>
+        <h1>Computer Science Notes</h1>
+        <p>Explore programming, computer fundamentals and technical study materials.</p>
+    </section>
+
+    <section class="notes-section">
+
+        <div class="notes-heading">
+            <h2>Available Study Materials</h2>
+            <p>Choose a topic to explore its study resources.</p>
+        </div>
+
+        <div class="notes-container">
+
+            <div class="note-card">
+                <div class="note-icon">💻</div>
+                <div>
+                    <span>PROGRAMMING</span>
+                    <h3>Programming Fundamentals</h3>
+                    <p>Basic programming concepts and problem solving.</p>
+                    <a href="view-notes.html?topic=programming" class="explore-link">Explore Notes →</a>
+                </div>
+            </div>
+
+            <div class="note-card">
+                <div class="note-icon">🖥️</div>
+                <div>
+                    <span>COMPUTER BASICS</span>
+                    <h3>Computer Fundamentals</h3>
+                    <p>Introduction to computer systems and hardware.</p>
+                    <a href="view-notes.html?topic=computer" class="explore-link">Explore Notes →</a>
+                </div>
+            </div>
+
+            <div class="note-card">
+                <div class="note-icon">📊</div>
+                <div>
+                    <span>DATA STRUCTURES</span>
+                    <h3>Data Structures</h3>
+                    <p>Arrays, linked lists, stacks, queues and trees.</p>
+                    <a href="view-notes.html?topic=dataStructures" class="explore-link">Explore Notes →</a>
+                </div>
+            </div>
+
+            <div class="note-card">
+                <div class="note-icon">🌐</div>
+                <div>
+                    <span>NETWORKING</span>
+                    <h3>Computer Networks</h3>
+                    <p>Network concepts, protocols and communication.</p>
+                    <a href="view-notes.html?topic=networks" class="explore-link">Explore Notes →</a>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="back-notes">
+            <a href="notes.html" class="btn btn-primary">← Back to Study Notes</a>
+        </div>
+
+    </section>
+
+</main>
+
+<footer class="footer">
+    <div class="copyright">
+        <p>© 2026 Ilmora. All Rights Reserved.</p>
+    </div>
+</footer>
+
+<script src="js/script.js"></script>
+
+</body>
+</html>

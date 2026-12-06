@@ -1,0 +1,209 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Courses | Ilmora</title>
+   <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="header">
+    <nav class="navbar container">
+
+        <a href="index.html" class="logo">
+            Ilmora<span>.</span>
+        </a>
+
+        <ul class="nav-links">
+            <li><a href="index.html">Home</a></li>
+            <li><a href="courses.html">Courses</a></li>
+            <li><a href="notes.html">Study Notes</a></li>
+            <li><a href="about.html">About</a></li>
+            <li><a href="contact.html">Contact</a></li>
+        </ul>
+
+    
+<div class="nav-buttons">
+    <a href="login.html" class="login-btn">Login</a>
+    <a href="signup.html" class="btn btn-primary">Get Started</a>
+</div>
+
+
+    </nav>
+</header>
+
+<!-- COURSES HERO -->
+<section class="courses-hero">
+    <span>EXPLORE YOUR FUTURE</span>
+    <h1>Discover Our Courses</h1>
+    <p>
+        Learn new skills, explore new subjects
+        and achieve your educational goals.
+    </p>
+</section>
+
+<!-- ALL COURSES -->
+<section class="courses section">
+
+    <div class="section-heading">
+        <span>OUR LEARNING PROGRAMS</span>
+        <h2>Explore All Courses</h2>
+        <p>Choose a course and start learning today.</p>
+    </div>
+
+    <!-- COURSE SEARCH -->
+<div class="course-search">
+    <input
+        type="text"
+        id="courseSearch"
+        placeholder="Search courses..."
+    >
+</div>
+
+    <div class="course-container">
+
+
+<a href="python-course.html" class="course-card">
+
+    <div class="course-image python">🐍</div>
+
+    <div class="course-info">
+        <span class="course-category">Programming</span>
+
+        <h3>Python Programming</h3>
+
+        <p>
+            Learn Python from basic concepts to programming fundamentals.
+        </p>
+
+        <div class="course-bottom">
+            <span>Beginner</span>
+            <strong>Free</strong>
+        </div>
+    </div>
+
+</a>
+
+
+
+<a href="html-css-course.html" class="course-card">
+    <div class="course-image web">🌐</div>
+
+    <div class="course-info">
+        <span class="course-category">Web Development</span>
+        <h3>HTML & CSS</h3>
+        <p>Learn to build beautiful and responsive websites.</p>
+
+        <div class="course-bottom">
+            <span>Beginner</span>
+            <strong>Free</strong>
+        </div>
+    </div>
+</a>
+
+
+
+<a href="graphic-design-course.html" class="course-card">
+    <div class="course-image design">🎨</div>
+
+    <div class="course-info">
+        <span class="course-category">Design</span>
+        <h3>Graphic Design</h3>
+        <p>Learn graphic design and create professional visuals.</p>
+
+        <div class="course-bottom">
+            <span>Beginner</span>
+            <strong>Free</strong>
+        </div>
+    </div>
+</a>
+
+
+
+<a href="data-science-course.html" class="course-card">
+    <div class="course-image data">📊</div>
+
+    <div class="course-info">
+        <span class="course-category">Data Science</span>
+        <h3>Data Science Basics</h3>
+        <p>Explore data analysis, statistics and machine learning fundamentals.</p>
+
+        <div class="course-bottom">
+            <span>Beginner</span>
+            <strong>Free</strong>
+        </div>
+    </div>
+</a>
+
+
+
+<a href="database-sql-course.html" class="course-card">
+    <div class="course-image database">🗄️</div>
+
+    <div class="course-info">
+        <span class="course-category">Database</span>
+        <h3>Database & SQL</h3>
+        <p>Learn database management and SQL queries from scratch.</p>
+
+        <div class="course-bottom">
+            <span>Beginner</span>
+            <strong>Free</strong>
+        </div>
+    </div>
+</a>
+
+
+
+<a href="ai-course.html" class="course-card">
+    <div class="course-image ai">🤖</div>
+
+    <div class="course-info">
+        <span class="course-category">Artificial Intelligence</span>
+        <h3>Introduction to AI</h3>
+        <p>Explore artificial intelligence and its real-world applications.</p>
+
+        <div class="course-bottom">
+            <span>Beginner</span>
+            <strong>Free</strong>
+        </div>
+    </div>
+</a>
+
+
+    </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="footer">
+
+    <div class="footer-content container">
+
+        <div>
+            <h2 class="footer-logo">Ilmora<span>.</span></h2>
+            <p>Learn. Grow. Succeed.</p>
+            <p>Education for everyone, everywhere.</p>
+        </div>
+
+        <div class="footer-links">
+            <a href="privacy.html">Privacy Policy</a>
+<a href="terms.html">Terms & Conditions</a>
+            <a href="index.html">Home</a>
+            <a href="courses.html">Courses</a>
+            <a href="notes.html">Study Notes</a>
+            <a href="about.html">About Us</a>
+            <a href="contact.html">Contact Us</a>
+        </div>
+
+    </div>
+
+    <div class="copyright">
+        <p>© 2026 Ilmora. All Rights Reserved.</p>
+    </div>
+
+</footer>
+<script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>
