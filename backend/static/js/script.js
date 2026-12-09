@@ -83,94 +83,134 @@ if (enrollForm) {
 }
 
 
+
+// ==========================================
 // ILMORA LOGIN FORM
+// ==========================================
 
 const loginForm = document.getElementById("loginForm");
 
 if (loginForm) {
+
     loginForm.addEventListener("submit", function(event) {
-        event.preventDefault();
+
+        const email = document.getElementById("email").value.trim();
+        const password = document.getElementById("password").value;
 
         const loginStatus = document.getElementById("loginStatus");
 
-        loginStatus.textContent =
-            "Login form submitted successfully! Backend authentication will be enabled later.";
+        if (!email || !password) {
 
-        loginStatus.style.color = "green";
-        loginForm.reset();
+            event.preventDefault();
+
+            loginStatus.textContent = "Please enter your email and password.";
+            loginStatus.style.color = "red";
+
+            return;
+        }
+
+        // Allow Flask to process login.
     });
 }
 
 
+// ==========================================
 // ILMORA SIGNUP FORM
+// ==========================================
 
 const signupForm = document.getElementById("signupForm");
 
 if (signupForm) {
+
     signupForm.addEventListener("submit", function(event) {
-        event.preventDefault();
 
         const password = document.getElementById("signupPassword").value;
         const confirmPassword = document.getElementById("confirmPassword").value;
+
         const signupStatus = document.getElementById("signupStatus");
 
         if (password !== confirmPassword) {
+
+            event.preventDefault();
+
             signupStatus.textContent = "Passwords do not match. Please try again.";
             signupStatus.style.color = "red";
+
             return;
         }
 
-        signupStatus.textContent =
-            "Your account form has been submitted successfully! Account creation will be enabled later.";
+        if (password.length < 8) {
 
-        signupStatus.style.color = "green";
-        signupForm.reset();
+            event.preventDefault();
+
+            signupStatus.textContent = "Password must be at least 8 characters long.";
+            signupStatus.style.color = "red";
+
+            return;
+        }
+
+        // Allow Flask to process signup.
     });
 }
 
 
+// ==========================================
 // ILMORA SHOW / HIDE PASSWORD
+// ==========================================
 
 const passwordToggles = document.querySelectorAll(".toggle-password");
 
 passwordToggles.forEach(function(button) {
+
     button.addEventListener("click", function() {
+
         const targetId = this.getAttribute("data-target");
+
         const passwordInput = document.getElementById(targetId);
 
         if (!passwordInput) return;
 
         if (passwordInput.type === "password") {
+
             passwordInput.type = "text";
+
             this.setAttribute("aria-label", "Hide password");
+
         } else {
+
             passwordInput.type = "password";
+
             this.setAttribute("aria-label", "Show password");
+
         }
     });
 });
 
 
+// ==========================================
 // ILMORA FORGOT PASSWORD FORM
+// ==========================================
 
 const forgotForm = document.getElementById("forgotForm");
 
 if (forgotForm) {
+
     forgotForm.addEventListener("submit", function(event) {
+
+        // Forgot Password backend is not implemented yet.
         event.preventDefault();
 
-        const recoveryEmail = document.getElementById("recoveryEmail").value;
         const forgotStatus = document.getElementById("forgotStatus");
 
-        forgotStatus.textContent =
-            "Recovery request submitted for " + recoveryEmail +
-            ". Email recovery will be enabled later.";
+        if (forgotStatus) {
 
-        forgotStatus.style.color = "green";
-        forgotForm.reset();
+            forgotStatus.textContent =
+                "Password recovery is not available yet. Please contact support.";
+
+            forgotStatus.style.color = "red";
+        }
     });
 }
-
 
 // ILMORA ADD COURSE FORM
 

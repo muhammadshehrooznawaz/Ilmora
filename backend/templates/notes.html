@@ -5,6 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Study Notes | Ilmora</title>
+
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
 
@@ -14,22 +15,22 @@
 <header class="header">
     <nav class="navbar container">
 
-        <a href="index.html" class="logo">
+        <a href="/" class="logo">
             Ilmora<span>.</span>
         </a>
 
         <ul class="nav-links">
-            <li><a href="index.html">Home</a></li>
-            <li><a href="courses.html">Courses</a></li>
-            <li><a href="notes.html">Study Notes</a></li>
-            <li><a href="about.html">About</a></li>
-            <li><a href="contact.html">Contact</a></li>
+            <li><a href="/">Home</a></li>
+            <li><a href="/courses.html">Courses</a></li>
+            <li><a href="/notes.html">Study Notes</a></li>
+            <li><a href="/about.html">About</a></li>
+            <li><a href="/contact.html">Contact</a></li>
         </ul>
 
         <div class="nav-buttons">
-    <a href="login.html" class="login-btn">Login</a>
-    <a href="signup.html" class="btn btn-primary">Get Started</a>
-</div>
+            <a href="/login.html" class="login-btn">Login</a>
+            <a href="/signup.html" class="btn btn-primary">Get Started</a>
+        </div>
 
     </nav>
 </header>
@@ -65,68 +66,57 @@
         >
     </div>
 
-    <!-- NOTES CARDS -->
+    <!-- DATABASE SUBJECTS -->
     <div class="notes-container">
 
-        <div class="note-card">
-            <div class="note-icon">💻</div>
-            <div>
-                <span>COMPUTER SCIENCE</span>
-                <h3>Computer Science Notes</h3>
-                <p>Programming, databases and computer fundamentals.</p>
-                <a href="computer-science-notes.html" class="explore-link">Explore Notes →</a>
-            </div>
-        </div>
+        {% for subject in subjects %}
 
         <div class="note-card">
-            <div class="note-icon">📘</div>
-            <div>
-                <span>MATHEMATICS</span>
-                <h3>Mathematics Notes</h3>
-                <p>Important concepts, formulas and practice material.</p>
-                <a href="mathematics-notes.html" class="explore-link">Explore Notes →</a>
+
+            <div class="note-icon">
+
+                {% if subject.slug == 'computer-science' %}
+                    💻
+                {% elif subject.slug == 'mathematics' %}
+                    📘
+                {% elif subject.slug == 'english' %}
+                    📝
+                {% elif subject.slug == 'data-science' %}
+                    📊
+                {% elif subject.slug == 'database' %}
+                    🗄️
+                {% elif subject.slug == 'web-development' %}
+                    🌐
+                {% else %}
+                    📚
+                {% endif %}
+
             </div>
+
+            <div>
+
+                <span>{{ subject.title | upper }}</span>
+
+                <h3>{{ subject.title }} Notes</h3>
+
+                <p>{{ subject.description }}</p>
+
+                <a
+                    href="{% if subject.slug == 'computer-science' %}/computer-science-notes.html{% elif subject.slug == 'mathematics' %}/mathematics-notes.html{% elif subject.slug == 'english' %}/english-notes.html{% elif subject.slug == 'data-science' %}/data-science-notes.html{% elif subject.slug == 'database' %}/database-notes.html{% elif subject.slug == 'web-development' %}/web-development-notes.html{% else %}#{% endif %}"
+                    class="explore-link"
+                >
+                    Explore Notes →
+                </a>
+
+            </div>
+
         </div>
 
-        <div class="note-card">
-            <div class="note-icon">📝</div>
-            <div>
-                <span>ENGLISH</span>
-                <h3>English Notes</h3>
-                <p>Grammar, vocabulary and writing resources.</p>
-                <a href="english-notes.html" class="explore-link">Explore Notes →</a>
-            </div>
-        </div>
+        {% else %}
 
-        <div class="note-card">
-            <div class="note-icon">📊</div>
-            <div>
-                <span>DATA SCIENCE</span>
-                <h3>Data Science Notes</h3>
-                <p>Statistics, data analysis and machine learning.</p>
-                <a href="data-science-notes.html" class="explore-link">Explore Notes →</a>
-            </div>
-        </div>
+        <p>No study subjects are currently available.</p>
 
-        <div class="note-card">
-            <div class="note-icon">🗄️</div>
-            <div>
-                <span>DATABASE</span>
-                <h3>Database Notes</h3>
-                <p>SQL, database concepts and management systems.</p>
-                <a href="database-notes.html" class="explore-link">Explore Notes →</a>
-            </div>
-        </div>
-
-        <div class="note-card">
-            <div class="note-icon">🌐</div>
-            <div>
-                <span>WEB DEVELOPMENT</span>
-                <h3>Web Development Notes</h3>
-                <p>HTML, CSS and web development fundamentals.</p>
-                <a href="web-development-notes.html" class="explore-link">Explore Notes →</a>
-            </div>
-        </div>
+        {% endfor %}
 
     </div>
 
@@ -144,13 +134,13 @@
         </div>
 
         <div class="footer-links">
-            <a href="privacy.html">Privacy Policy</a>
-<a href="terms.html">Terms & Conditions</a>
-            <a href="index.html">Home</a>
-            <a href="courses.html">Courses</a>
-            <a href="notes.html">Study Notes</a>
-            <a href="about.html">About Us</a>
-            <a href="contact.html">Contact Us</a>
+            <a href="/privacy.html">Privacy Policy</a>
+            <a href="/terms.html">Terms & Conditions</a>
+            <a href="/">Home</a>
+            <a href="/courses.html">Courses</a>
+            <a href="/notes.html">Study Notes</a>
+            <a href="/about.html">About Us</a>
+            <a href="/contact.html">Contact Us</a>
         </div>
 
     </div>

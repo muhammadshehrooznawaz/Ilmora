@@ -11,19 +11,19 @@
 
 <header class="header">
     <nav class="navbar container">
-        <a href="index.html" class="logo">Ilmora<span>.</span></a>
+        <a href="/" class="logo">Ilmora<span>.</span></a>
 
         <ul class="nav-links">
-            <li><a href="index.html">Home</a></li>
-            <li><a href="courses.html">Courses</a></li>
-            <li><a href="notes.html">Study Notes</a></li>
-            <li><a href="about.html">About</a></li>
-            <li><a href="contact.html">Contact</a></li>
+            <li><a href="/">Home</a></li>
+            <li><a href="/courses.html">Courses</a></li>
+            <li><a href="/notes.html">Study Notes</a></li>
+            <li><a href="/about.html">About</a></li>
+            <li><a href="/contact.html">Contact</a></li>
         </ul>
 
         <div class="nav-buttons">
-            <a href="login.html" class="login-btn">Login</a>
-            <a href="signup.html" class="btn btn-primary">Get Started</a>
+            <a href="/login.html" class="login-btn">Login</a>
+            <a href="/signup.html" class="btn btn-primary">Get Started</a>
         </div>
     </nav>
 </header>
@@ -42,50 +42,56 @@
 
     <div class="notes-container">
 
+        {% for lesson in lessons %}
+
         <div class="note-card">
-            <div class="note-icon">➗</div>
+
+            <div class="note-icon">
+                {% if lesson.display_order == 1 %}
+                    ➗
+                {% elif lesson.display_order == 2 %}
+                    📐
+                {% elif lesson.display_order == 3 %}
+                    📈
+                {% elif lesson.display_order == 4 %}
+                    ∫
+                {% else %}
+                    📘
+                {% endif %}
+            </div>
+
             <div>
-                <span>ALGEBRA</span>
-                <h3>Algebra</h3>
-                <p>Equations, expressions and algebraic concepts.</p>
-                <a href="view-notes.html?topic=algebra" class="explore-link">View Notes →</a>
+                <span>{{ lesson.title | upper }}</span>
+
+                <h3>{{ lesson.title }}</h3>
+
+                <p>{{ lesson.content }}</p>
+
+                <a href="/view-notes.html?lesson_id={{ lesson.lesson_id }}"
+                   class="explore-link">
+                    View Notes →
+                </a>
+            </div>
+
+        </div>
+
+        {% else %}
+
+        <div class="note-card">
+            <div>
+                <h3>No Study Materials Available</h3>
+                <p>Mathematics notes will be available soon.</p>
             </div>
         </div>
 
-        <div class="note-card">
-            <div class="note-icon">📐</div>
-            <div>
-                <span>GEOMETRY</span>
-                <h3>Geometry</h3>
-                <p>Shapes, angles, lines and geometric formulas.</p>
-                <a href="view-notes.html?topic=geometry" class="explore-link">View Notes →</a>
-            </div>
-        </div>
-
-        <div class="note-card">
-            <div class="note-icon">📈</div>
-            <div>
-                <span>STATISTICS</span>
-                <h3>Statistics</h3>
-                <p>Mean, median, mode and data analysis concepts.</p>
-                <a href="view-notes.html?topic=statistics" class="explore-link">View Notes →</a>
-            </div>
-        </div>
-
-        <div class="note-card">
-            <div class="note-icon">∫</div>
-            <div>
-                <span>CALCULUS</span>
-                <h3>Calculus</h3>
-                <p>Limits, derivatives and integration.</p>
-                <a href="view-notes.html?topic=calculus" class="explore-link">View Notes →</a>
-            </div>
-        </div>
+        {% endfor %}
 
     </div>
 
     <div class="notes-heading">
-        <a href="notes.html" class="btn btn-primary">← Back to Study Notes</a>
+        <a href="/notes.html" class="btn btn-primary">
+            ← Back to Study Notes
+        </a>
     </div>
 </section>
 

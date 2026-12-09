@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>Study Notes Viewer | Ilmora</title>
+    <title>{{ lesson.title }} | Ilmora Study Notes</title>
 
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 
@@ -166,19 +166,19 @@
     <header class="header">
         <nav class="navbar container">
 
-            <a href="index.html" class="logo">Ilmora<span>.</span></a>
+            <a href="/" class="logo">Ilmora<span>.</span></a>
 
             <ul class="nav-links">
-                <li><a href="index.html">Home</a></li>
-                <li><a href="courses.html">Courses</a></li>
-                <li><a href="notes.html">Study Notes</a></li>
-                <li><a href="about.html">About</a></li>
-                <li><a href="contact.html">Contact</a></li>
+                <li><a href="/">Home</a></li>
+                <li><a href="/courses.html">Courses</a></li>
+                <li><a href="/notes.html">Study Notes</a></li>
+                <li><a href="/about.html">About</a></li>
+                <li><a href="/contact.html">Contact</a></li>
             </ul>
 
             <div class="nav-buttons">
-                <a href="login.html" class="login-btn">Login</a>
-                <a href="signup.html" class="btn btn-primary">Get Started</a>
+                <a href="/login.html" class="login-btn">Login</a>
+                <a href="/signup.html" class="btn btn-primary">Get Started</a>
             </div>
 
         </nav>
@@ -189,8 +189,10 @@
 
         <section class="notes-hero">
             <span>ILMORA STUDY RESOURCES</span>
-            <h1 id="noteTitle">Study Notes</h1>
-            <p id="noteDescription">Explore your selected study material.</p>
+
+            <h1>{{ lesson.title }}</h1>
+
+            <p>{{ lesson.content }}</p>
         </section>
 
         <section class="notes-section">
@@ -200,34 +202,71 @@
                 <p>Explore your selected topic's study material.</p>
             </div>
 
-            <div class="notes-container" id="noteContent">
+            <div class="notes-container">
+
+                {% for note in notes %}
 
                 <div class="note-card">
+
                     <div class="note-icon">📚</div>
 
                     <div>
-                        <h3>Welcome to Ilmora Notes</h3>
-                        <p>
-                            Select a topic from the Study Notes section
-                            to view its material.
-                        </p>
 
-                        <a href="mathematics-notes.html"
-                           id="backNotesLink"
-                           class="explore-link">
-                            ← Back to Mathematics Notes
-                        </a>
+                        <span>ILMORA STUDY NOTES</span>
+
+                        <h3>{{ note.title }}</h3>
+
+                        {% if note.description %}
+                            <p>{{ note.description }}</p>
+                        {% endif %}
+
+                        <div class="study-material">
+                            {{ note.content | safe }}
+                        </div>
+
+                        {% if note.file_url %}
+                            <p>
+                                <a href="{{ note.file_url }}"
+                                   target="_blank"
+                                   rel="noopener noreferrer">
+                                    View / Download Attachment
+                                </a>
+                            </p>
+                        {% endif %}
+
                     </div>
+
                 </div>
+
+                {% else %}
+
+                <div class="note-card">
+
+                    <div class="note-icon">📖</div>
+
+                    <div>
+                        <h3>Study Material Coming Soon</h3>
+
+                        <p>
+                            Notes for this topic have not been added yet.
+                            Please check back later.
+                        </p>
+                    </div>
+
+                </div>
+
+                {% endfor %}
 
             </div>
 
+            <!-- DYNAMIC BACK BUTTON -->
             <div class="back-notes">
-                <a href="mathematics-notes.html"
-                   id="backNotesButton"
+
+                <a href="{{ back_url }}"
                    class="btn btn-primary">
-                    ← Back to Mathematics Notes
+                    ← {{ back_label }}
                 </a>
+
             </div>
 
         </section>

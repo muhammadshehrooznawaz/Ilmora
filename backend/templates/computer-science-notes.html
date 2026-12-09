@@ -139,19 +139,19 @@
 <header class="header">
     <nav class="navbar container">
 
-        <a href="index.html" class="logo">Ilmora<span>.</span></a>
+        <a href="/" class="logo">Ilmora<span>.</span></a>
 
         <ul class="nav-links">
-            <li><a href="index.html">Home</a></li>
-            <li><a href="courses.html">Courses</a></li>
-            <li><a href="notes.html">Study Notes</a></li>
-            <li><a href="about.html">About</a></li>
-            <li><a href="contact.html">Contact</a></li>
+            <li><a href="/">Home</a></li>
+            <li><a href="/courses.html">Courses</a></li>
+            <li><a href="/notes.html">Study Notes</a></li>
+            <li><a href="/about.html">About</a></li>
+            <li><a href="/contact.html">Contact</a></li>
         </ul>
 
         <div class="nav-buttons">
-            <a href="login.html" class="login-btn">Login</a>
-            <a href="signup.html" class="btn btn-primary">Get Started</a>
+            <a href="/login.html" class="login-btn">Login</a>
+            <a href="/signup.html" class="btn btn-primary">Get Started</a>
         </div>
 
     </nav>
@@ -174,50 +174,53 @@
 
         <div class="notes-container">
 
-            <div class="note-card">
-                <div class="note-icon">💻</div>
-                <div>
-                    <span>PROGRAMMING</span>
-                    <h3>Programming Fundamentals</h3>
-                    <p>Basic programming concepts and problem solving.</p>
-                    <a href="view-notes.html?topic=programming" class="explore-link">Explore Notes →</a>
-                </div>
-            </div>
+            {% for lesson in lessons %}
 
             <div class="note-card">
-                <div class="note-icon">🖥️</div>
-                <div>
-                    <span>COMPUTER BASICS</span>
-                    <h3>Computer Fundamentals</h3>
-                    <p>Introduction to computer systems and hardware.</p>
-                    <a href="view-notes.html?topic=computer" class="explore-link">Explore Notes →</a>
+
+                <div class="note-icon">
+                    {% if lesson.lesson_id == 1 %}
+                        💻
+                    {% elif lesson.lesson_id == 2 %}
+                        🖥️
+                    {% elif lesson.lesson_id == 3 %}
+                        📊
+                    {% elif lesson.lesson_id == 4 %}
+                        🌐
+                    {% else %}
+                        📘
+                    {% endif %}
                 </div>
+
+                <div>
+                    <span>COMPUTER SCIENCE</span>
+
+                    <h3>{{ lesson.title }}</h3>
+
+                    <p>{{ lesson.content }}</p>
+
+                    <a
+                        href="/view-notes.html?lesson_id={{ lesson.lesson_id }}"
+                        class="explore-link"
+                    >
+                        Explore Notes →
+                    </a>
+                </div>
+
             </div>
 
-            <div class="note-card">
-                <div class="note-icon">📊</div>
-                <div>
-                    <span>DATA STRUCTURES</span>
-                    <h3>Data Structures</h3>
-                    <p>Arrays, linked lists, stacks, queues and trees.</p>
-                    <a href="view-notes.html?topic=dataStructures" class="explore-link">Explore Notes →</a>
-                </div>
-            </div>
+            {% else %}
 
-            <div class="note-card">
-                <div class="note-icon">🌐</div>
-                <div>
-                    <span>NETWORKING</span>
-                    <h3>Computer Networks</h3>
-                    <p>Network concepts, protocols and communication.</p>
-                    <a href="view-notes.html?topic=networks" class="explore-link">Explore Notes →</a>
-                </div>
-            </div>
+            <p>No Computer Science lessons are currently available.</p>
+
+            {% endfor %}
 
         </div>
 
         <div class="back-notes">
-            <a href="notes.html" class="btn btn-primary">← Back to Study Notes</a>
+            <a href="/notes.html" class="btn btn-primary">
+                ← Back to Study Notes
+            </a>
         </div>
 
     </section>
@@ -231,5 +234,6 @@
 </footer>
 
 <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+
 </body>
 </html>

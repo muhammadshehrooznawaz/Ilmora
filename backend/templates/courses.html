@@ -5,7 +5,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Courses | Ilmora</title>
-   <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
 <body>
 
@@ -13,24 +14,22 @@
 <header class="header">
     <nav class="navbar container">
 
-        <a href="index.html" class="logo">
+        <a href="/" class="logo">
             Ilmora<span>.</span>
         </a>
 
         <ul class="nav-links">
-            <li><a href="index.html">Home</a></li>
-            <li><a href="courses.html">Courses</a></li>
-            <li><a href="notes.html">Study Notes</a></li>
-            <li><a href="about.html">About</a></li>
-            <li><a href="contact.html">Contact</a></li>
+            <li><a href="/">Home</a></li>
+            <li><a href="/courses.html">Courses</a></li>
+            <li><a href="/notes.html">Study Notes</a></li>
+            <li><a href="/about.html">About</a></li>
+            <li><a href="/contact.html">Contact</a></li>
         </ul>
 
-    
-<div class="nav-buttons">
-    <a href="login.html" class="login-btn">Login</a>
-    <a href="signup.html" class="btn btn-primary">Get Started</a>
-</div>
-
+        <div class="nav-buttons">
+            <a href="/login.html" class="login-btn">Login</a>
+            <a href="/signup.html" class="btn btn-primary">Get Started</a>
+        </div>
 
     </nav>
 </header>
@@ -55,125 +54,67 @@
     </div>
 
     <!-- COURSE SEARCH -->
-<div class="course-search">
-    <input
-        type="text"
-        id="courseSearch"
-        placeholder="Search courses..."
-    >
-</div>
+    <div class="course-search">
+        <input
+            type="text"
+            id="courseSearch"
+            placeholder="Search courses..."
+        >
+    </div>
 
+    <!-- DATABASE COURSES -->
     <div class="course-container">
 
+        {% for course in courses %}
 
-<a href="python-course.html" class="course-card">
+        <a href="{% if course.slug == 'python-programming' %}/python-course.html{% elif course.slug == 'html-css' %}/html-css-course.html{% elif course.slug == 'graphic-design' %}/graphic-design-course.html{% elif course.slug == 'data-science-basics' %}/data-science-course.html{% elif course.slug == 'database-sql' %}/database-sql-course.html{% elif course.slug == 'introduction-to-ai' %}/ai-course.html{% else %}#{% endif %}"
+           class="course-card">
 
-    <div class="course-image python">🐍</div>
+            <div class="course-image {% if course.slug == 'python-programming' %}python{% elif course.slug == 'html-css' %}web{% elif course.slug == 'graphic-design' %}design{% elif course.slug == 'data-science-basics' %}data{% elif course.slug == 'database-sql' %}database{% else %}ai{% endif %}">
 
-    <div class="course-info">
-        <span class="course-category">Programming</span>
+                {% if course.slug == 'python-programming' %}
+                    🐍
+                {% elif course.slug == 'html-css' %}
+                    🌐
+                {% elif course.slug == 'graphic-design' %}
+                    🎨
+                {% elif course.slug == 'data-science-basics' %}
+                    📊
+                {% elif course.slug == 'database-sql' %}
+                    🗄️
+                {% else %}
+                    🤖
+                {% endif %}
 
-        <h3>Python Programming</h3>
+            </div>
 
-        <p>
-            Learn Python from basic concepts to programming fundamentals.
-        </p>
+            <div class="course-info">
 
-        <div class="course-bottom">
-            <span>Beginner</span>
-            <strong>Free</strong>
-        </div>
-    </div>
+                <span class="course-category">
+                    {{ course.category }}
+                </span>
 
-</a>
+                <h3>{{ course.title }}</h3>
 
+                <p>{{ course.description }}</p>
 
+                <div class="course-bottom">
+                    <span>{{ course.difficulty_level }}</span>
+                    <strong>{{ course.price_label }}</strong>
+                </div>
 
-<a href="html-css-course.html" class="course-card">
-    <div class="course-image web">🌐</div>
+            </div>
 
-    <div class="course-info">
-        <span class="course-category">Web Development</span>
-        <h3>HTML & CSS</h3>
-        <p>Learn to build beautiful and responsive websites.</p>
+        </a>
 
-        <div class="course-bottom">
-            <span>Beginner</span>
-            <strong>Free</strong>
-        </div>
-    </div>
-</a>
+        {% else %}
 
+        <p>No courses are currently available.</p>
 
-
-<a href="graphic-design-course.html" class="course-card">
-    <div class="course-image design">🎨</div>
-
-    <div class="course-info">
-        <span class="course-category">Design</span>
-        <h3>Graphic Design</h3>
-        <p>Learn graphic design and create professional visuals.</p>
-
-        <div class="course-bottom">
-            <span>Beginner</span>
-            <strong>Free</strong>
-        </div>
-    </div>
-</a>
-
-
-
-<a href="data-science-course.html" class="course-card">
-    <div class="course-image data">📊</div>
-
-    <div class="course-info">
-        <span class="course-category">Data Science</span>
-        <h3>Data Science Basics</h3>
-        <p>Explore data analysis, statistics and machine learning fundamentals.</p>
-
-        <div class="course-bottom">
-            <span>Beginner</span>
-            <strong>Free</strong>
-        </div>
-    </div>
-</a>
-
-
-
-<a href="database-sql-course.html" class="course-card">
-    <div class="course-image database">🗄️</div>
-
-    <div class="course-info">
-        <span class="course-category">Database</span>
-        <h3>Database & SQL</h3>
-        <p>Learn database management and SQL queries from scratch.</p>
-
-        <div class="course-bottom">
-            <span>Beginner</span>
-            <strong>Free</strong>
-        </div>
-    </div>
-</a>
-
-
-
-<a href="ai-course.html" class="course-card">
-    <div class="course-image ai">🤖</div>
-
-    <div class="course-info">
-        <span class="course-category">Artificial Intelligence</span>
-        <h3>Introduction to AI</h3>
-        <p>Explore artificial intelligence and its real-world applications.</p>
-
-        <div class="course-bottom">
-            <span>Beginner</span>
-            <strong>Free</strong>
-        </div>
-    </div>
-</a>
-
+        {% endfor %}
 
     </div>
+
 </section>
 
 <!-- FOOTER -->
@@ -188,13 +129,13 @@
         </div>
 
         <div class="footer-links">
-            <a href="privacy.html">Privacy Policy</a>
-<a href="terms.html">Terms & Conditions</a>
-            <a href="index.html">Home</a>
-            <a href="courses.html">Courses</a>
-            <a href="notes.html">Study Notes</a>
-            <a href="about.html">About Us</a>
-            <a href="contact.html">Contact Us</a>
+            <a href="/privacy.html">Privacy Policy</a>
+            <a href="/terms.html">Terms & Conditions</a>
+            <a href="/">Home</a>
+            <a href="/courses.html">Courses</a>
+            <a href="/notes.html">Study Notes</a>
+            <a href="/about.html">About Us</a>
+            <a href="/contact.html">Contact Us</a>
         </div>
 
     </div>
@@ -204,6 +145,8 @@
     </div>
 
 </footer>
+
 <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+
 </body>
 </html>
