@@ -31,7 +31,10 @@
 
         <div class="admin-sidebar-bottom">
             <a href="index.html">Visit Website</a>
-            <a href="login.html">Logout</a>
+            <form action="{{ url_for('logout') }}" method="POST" class="logout-form">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit">Logout</button>
+            </form>
         </div>
     </aside>
 
@@ -53,22 +56,35 @@
             <p>View student course registrations and enrollment records.</p>
         </section>
 
+        {% with flash_messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in flash_messages %}
+                <p class="flash-message {{ category }}" role="status">
+                    {{ message }}
+                </p>
+            {% endfor %}
+        {% endwith %}
+
         <!-- ENROLLMENT STATS -->
         <section class="admin-stats">
 
             <div class="admin-stat-card">
-                <h3>05</h3>
+                <h3>{{ stats.total_enrollments }}</h3>
                 <p>Total Enrollments</p>
             </div>
 
             <div class="admin-stat-card">
-                <h3>03</h3>
-                <p>Approved</p>
+                <h3>{{ stats.active_enrollments }}</h3>
+                <p>Active</p>
             </div>
 
             <div class="admin-stat-card">
-                <h3>02</h3>
-                <p>Pending</p>
+                <h3>{{ stats.completed_enrollments }}</h3>
+                <p>Completed</p>
+            </div>
+
+            <div class="admin-stat-card">
+                <h3>{{ stats.cancelled_enrollments }}</h3>
+                <p>Cancelled</p>
             </div>
 
         </section>
@@ -87,82 +103,61 @@
 
                     <thead>
                         <tr>
+                            <th>Enrollment ID</th>
                             <th>Student Name</th>
+                            <th>Email Address</th>
                             <th>Course Name</th>
                             <th>Enrollment Date</th>
-                            <th>Payment</th>
                             <th>Status</th>
                             <th>Actions</th>
                         </tr>
                     </thead>
 
                     <tbody>
-
-                        <tr>
-                            <td>Muhammad Ali</td>
-                            <td>Python Programming</td>
-                            <td>01 Dec 2026</td>
-                            <td>Free</td>
-                            <td><span class="student-status active">Approved</span></td>
-                            <td>
-    <button type="button" class="approve-btn">Approve</button>
-    <button type="button" class="reject-btn">Reject</button>
-    <button type="button" class="delete-btn">Delete</button>
-</td>
-                        </tr>
-
-                        <tr>
-                            <td>Ahmed Khan</td>
-                            <td>Data Science</td>
-                            <td>02 Dec 2026</td>
-                            <td>Paid</td>
-                            <td><span class="student-status active">Approved</span></td>
-                            <td>
-    <button type="button" class="approve-btn">Approve</button>
-    <button type="button" class="reject-btn">Reject</button>
-    <button type="button" class="delete-btn">Delete</button>
-</td>
-                        </tr>
-
-                        <tr>
-                            <td>Usman Raza</td>
-                            <td>Graphic Design</td>
-                            <td>03 Dec 2026</td>
-                            <td>Pending</td>
-                            <td><span class="student-status inactive">Pending</span></td>
-                            <td>
-    <button type="button" class="approve-btn">Approve</button>
-    <button type="button" class="reject-btn">Reject</button>
-    <button type="button" class="delete-btn">Delete</button>
-</td>
-                        </tr>
-
-                        <tr>
-                            <td>Hamza Ali</td>
-                            <td>HTML & CSS</td>
-                            <td>04 Dec 2026</td>
-                            <td>Free</td>
-                            <td><span class="student-status active">Approved</span></td>
-                            <td>
-    <button type="button" class="approve-btn">Approve</button>
-    <button type="button" class="reject-btn">Reject</button>
-    <button type="button" class="delete-btn">Delete</button>
-</td>
-                        </tr>
-
-                        <tr>
-                            <td>Bilal Ahmed</td>
-                            <td>Database & SQL</td>
-                            <td>05 Dec 2026</td>
-                            <td>Pending</td>
-                            <td><span class="student-status inactive">Pending</span></td>
-                            <td>
-    <button type="button" class="approve-btn">Approve</button>
-    <button type="button" class="reject-btn">Reject</button>
-    <button type="button" class="delete-btn">Delete</button>
-</td>
-                        </tr>
-
+                        {% for enrollment in enrollments %}
+                            <tr>
+                                <td>{{ enrollment.enrollment_id }}</td>
+                                <td>{{ enrollment.student_name }}</td>
+                                <td>{{ enrollment.student_email }}</td>
+                                <td>{{ enrollment.course_title }}</td>
+                                <td>
+                                    {% if enrollment.enrolled_at %}
+                                        {{ enrollment.enrolled_at.strftime('%b %d, %Y') }}
+                                    {% else %}
+                                        —
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if enrollment.status == 'active' %}
+                                        <span class="student-status active">Active</span>
+                                    {% elif enrollment.status == 'completed' %}
+                                        <span class="student-status active">Completed</span>
+                                    {% else %}
+                                        <span class="student-status inactive">Cancelled</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <form
+                                        action="{{ url_for('update_enrollment_status', enrollment_id=enrollment.enrollment_id) }}"
+                                        method="POST"
+                                    >
+                                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                        <select name="status" required>
+                                            <option value="active" {% if enrollment.status == 'active' %}selected{% endif %}>Active</option>
+                                            <option value="completed" {% if enrollment.status == 'completed' %}selected{% endif %}>Completed</option>
+                                            <option value="cancelled" {% if enrollment.status == 'cancelled' %}selected{% endif %}>Cancelled</option>
+                                        </select>
+                                        <button type="submit" class="btn btn-primary">
+                                            Update
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                        {% else %}
+                            <tr>
+                                <td colspan="7">No enrollment records found.</td>
+                            </tr>
+                        {% endfor %}
                     </tbody>
 
                 </table>

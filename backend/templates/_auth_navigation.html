@@ -1,0 +1,15 @@
+<div class="nav-buttons">
+    {% if session.get('user_id') %}
+        <span class="login-btn">
+            Welcome, {{ session.get('full_name') }}
+        </span>
+
+        <form action="{{ url_for('logout') }}" method="POST" class="logout-form">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="btn btn-primary">Logout</button>
+        </form>
+    {% else %}
+        <a href="{{ url_for('login') }}" class="login-btn">Login</a>
+        <a href="{{ url_for('signup') }}" class="btn btn-primary">Get Started</a>
+    {% endif %}
+</div>

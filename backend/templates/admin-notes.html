@@ -12,30 +12,29 @@
 
 <div class="admin-layout">
 
-    <!-- SIDEBAR -->
     <aside class="admin-sidebar">
-        <a href="index.html" class="admin-logo">Ilmora.</a>
+        <a href="{{ url_for('home') }}" class="admin-logo">Ilmora.</a>
 
         <p class="admin-menu-title">MAIN MENU</p>
 
-       
-<nav class="admin-menu">
-    <a href="admin.html">📊 Dashboard</a>
-    <a href="students.html">👥 Students</a>
-    <a href="admin-courses.html">📚 Courses</a>
-    <a href="admin-enrollments.html">📝 Enrollments</a>
-    <a href="admin-notes.html" class="active">📖 Study Notes</a>
-    <a href="admin-messages.html">✉️ Messages</a>
-</nav>
-
+        <nav class="admin-menu">
+            <a href="{{ url_for('show_page', page='admin.html') }}">📊 Dashboard</a>
+            <a href="{{ url_for('show_page', page='students.html') }}">👥 Students</a>
+            <a href="{{ url_for('admin_courses') }}">📚 Courses</a>
+            <a href="{{ url_for('show_page', page='admin-enrollments.html') }}">📝 Enrollments</a>
+            <a href="{{ url_for('admin_notes') }}" class="active">📖 Study Notes</a>
+            <a href="{{ url_for('show_page', page='admin-messages.html') }}">✉️ Messages</a>
+        </nav>
 
         <div class="admin-sidebar-bottom">
-            <a href="index.html">Visit Website</a>
-            <a href="login.html">Logout</a>
+            <a href="{{ url_for('home') }}">🌐 Visit Website</a>
+            <form action="{{ url_for('logout') }}" method="POST" class="logout-form">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit">↪ Logout</button>
+            </form>
         </div>
     </aside>
 
-    <!-- MAIN CONTENT -->
     <main class="admin-main">
 
         <header class="admin-topbar">
@@ -47,27 +46,34 @@
             </div>
         </header>
 
-        <!-- PAGE INTRO -->
         <section class="admin-welcome">
             <h1>Manage Study Notes</h1>
             <p>Organize and manage educational notes and study materials.</p>
         </section>
 
-        <!-- NOTES STATS -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <p class="alert {{ category }}">{{ message }}</p>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <!-- DATABASE STATISTICS -->
         <section class="admin-stats">
 
             <div class="admin-stat-card">
-                <h3>12</h3>
+                <h3>{{ stats.total_notes or 0 }}</h3>
                 <p>Total Notes</p>
             </div>
 
             <div class="admin-stat-card">
-                <h3>08</h3>
+                <h3>{{ stats.published_notes or 0 }}</h3>
                 <p>Published Notes</p>
             </div>
 
             <div class="admin-stat-card">
-                <h3>04</h3>
+                <h3>{{ stats.draft_notes or 0 }}</h3>
                 <p>Draft Notes</p>
             </div>
 
@@ -76,14 +82,13 @@
         <!-- NOTES TABLE -->
         <section class="admin-activity">
 
-         
-<div class="admin-section-heading">
-    <h2>All Study Notes</h2>
+            <div class="admin-section-heading">
+                <h2>All Study Notes</h2>
 
-    <a href="add-notes.html" class="save-course-btn">
-        + Add New Notes
-    </a>
-</div>
+                <a href="{{ url_for('add_notes') }}" class="save-course-btn">
+                    + Add New Notes
+                </a>
+            </div>
 
             <div class="students-table-wrapper">
 
@@ -93,74 +98,53 @@
                         <tr>
                             <th>Note Title</th>
                             <th>Subject</th>
-                            <th>File Type</th>
-                            <th>Upload Date</th>
+                            <th>Lesson</th>
+                            <th>File</th>
                             <th>Status</th>
-                            <th>Actions</th>
                         </tr>
                     </thead>
 
                     <tbody>
 
-                        <tr>
-                            <td>Python Basics</td>
-                            <td>Programming</td>
-                            <td>PDF</td>
-                            <td>01 Dec 2026</td>
-                            <td><span class="student-status active">Published</span></td>
-                            <td>
-    <button type="button" class="edit-btn">Edit</button>
-    <button type="button" class="delete-btn">Delete</button>
-</td>
-                        </tr>
+                        {% for note in notes %}
 
                         <tr>
-                            <td>HTML Introduction</td>
-                            <td>Web Development</td>
-                            <td>PDF</td>
-                            <td>02 Dec 2026</td>
-                            <td><span class="student-status active">Published</span></td>
+                            <td>{{ note.title }}</td>
+                            <td>{{ note.subject_title }}</td>
+                            <td>{{ note.lesson_title }}</td>
+
                             <td>
-    <button type="button" class="edit-btn">Edit</button>
-    <button type="button" class="delete-btn">Delete</button>
-</td>
+                                {% if note.attachment_url %}
+                                    <a href="{{ note.attachment_url }}" target="_blank" rel="noopener noreferrer">
+                                        View PDF
+                                    </a>
+                                {% else %}
+                                    Text Notes
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                {% if note.status == 'published' %}
+                                    <span class="student-status active">
+                                        Published
+                                    </span>
+                                {% else %}
+                                    <span class="student-status inactive">
+                                        Draft
+                                    </span>
+                                {% endif %}
+                            </td>
                         </tr>
 
-                        <tr>
-                            <td>Database Fundamentals</td>
-                            <td>Database</td>
-                            <td>PDF</td>
-                            <td>03 Dec 2026</td>
-                            <td><span class="student-status inactive">Draft</span></td>
-                            <td>
-    <button type="button" class="edit-btn">Edit</button>
-    <button type="button" class="delete-btn">Delete</button>
-</td>
-                        </tr>
+                        {% else %}
 
                         <tr>
-                            <td>Introduction to Data Science</td>
-                            <td>Data Science</td>
-                            <td>PDF</td>
-                            <td>04 Dec 2026</td>
-                            <td><span class="student-status active">Published</span></td>
-                            <td>
-    <button type="button" class="edit-btn">Edit</button>
-    <button type="button" class="delete-btn">Delete</button>
-</td>
+                            <td colspan="5">
+                                No study notes found. Click Add New Notes to create your first note.
+                            </td>
                         </tr>
 
-                        <tr>
-                            <td>Graphic Design Principles</td>
-                            <td>Design</td>
-                            <td>PDF</td>
-                            <td>05 Dec 2026</td>
-                            <td><span class="student-status inactive">Draft</span></td>
-                            <td>
-    <button type="button" class="edit-btn">Edit</button>
-    <button type="button" class="delete-btn">Delete</button>
-</td>
-                        </tr>
+                        {% endfor %}
 
                     </tbody>
 
@@ -177,6 +161,8 @@
     </main>
 
 </div>
+
 <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+
 </body>
 </html>

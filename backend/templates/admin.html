@@ -36,7 +36,10 @@
 
         <div class="admin-sidebar-bottom">
             <a href="index.html">🌐 Visit Website</a>
-            <a href="login.html">↪ Logout</a>
+            <form action="{{ url_for('logout') }}" method="POST" class="logout-form">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit">Logout</button>
+            </form>
         </div>
 
     </aside>
@@ -80,28 +83,28 @@
             <div class="admin-stat-card">
                 <span>👥</span>
                 <p>Total Students</p>
-                <h2>05</h2>
+                <h2>{{ stats.total_students }}</h2>
                 <small>Registered Students</small>
             </div>
 
             <div class="admin-stat-card">
                 <span>📚</span>
                 <p>Total Courses</p>
-                <h2>06</h2>
-                <small>Available Courses</small>
+                <h2>{{ stats.total_courses }}</h2>
+                <small>All course records</small>
             </div>
 
             <div class="admin-stat-card">
                 <span>📝</span>
                 <p>Enrollments</p>
-                <h2>05</h2>
+                <h2>{{ stats.total_enrollments }}</h2>
                 <small>Total Registrations</small>
             </div>
 
             <div class="admin-stat-card">
                 <span>✉️</span>
                 <p>Messages</p>
-                <h2>05</h2>
+                <h2>{{ stats.total_messages }}</h2>
                 <small>Contact Requests</small>
             </div>
 

@@ -31,7 +31,10 @@
 
         <div class="admin-sidebar-bottom">
             <a href="index.html">Visit Website</a>
-            <a href="login.html">Logout</a>
+            <form action="{{ url_for('logout') }}" method="POST" class="logout-form">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit">Logout</button>
+            </form>
         </div>
     </aside>
 
@@ -53,22 +56,35 @@
             <p>View and organize messages received from website visitors.</p>
         </section>
 
+        {% with flash_messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in flash_messages %}
+                <p class="flash-message {{ category }}" role="status">
+                    {{ message }}
+                </p>
+            {% endfor %}
+        {% endwith %}
+
         <!-- MESSAGE STATS -->
         <section class="admin-stats">
 
             <div class="admin-stat-card">
-                <h3>05</h3>
+                <h3>{{ stats.total_messages }}</h3>
                 <p>Total Messages</p>
             </div>
 
             <div class="admin-stat-card">
-                <h3>03</h3>
+                <h3>{{ stats.unread_messages }}</h3>
                 <p>Unread Messages</p>
             </div>
 
             <div class="admin-stat-card">
-                <h3>02</h3>
+                <h3>{{ stats.read_messages }}</h3>
                 <p>Read Messages</p>
+            </div>
+
+            <div class="admin-stat-card">
+                <h3>{{ stats.replied_messages }}</h3>
+                <p>Replied Messages</p>
             </div>
 
         </section>
@@ -87,9 +103,11 @@
 
                     <thead>
                         <tr>
+                            <th>Message ID</th>
                             <th>Sender Name</th>
                             <th>Email Address</th>
                             <th>Subject</th>
+                            <th>Message</th>
                             <th>Received Date</th>
                             <th>Status</th>
                             <th>Actions</th>
@@ -97,72 +115,62 @@
                     </thead>
 
                     <tbody>
+                        {% for message in messages %}
+                            <tr>
+                                <td>{{ message.message_id }}</td>
+                                <td>{{ message.sender_name }}</td>
+                                <td>{{ message.sender_email }}</td>
+                                <td>{{ message.subject or '—' }}</td>
+                                <td class="message-content">{{ message.message }}</td>
+                                <td>
+                                    {% if message.created_at %}
+                                        {{ message.created_at.strftime('%b %d, %Y') }}
+                                    {% else %}
+                                        —
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if message.status == 'unread' %}
+                                        <span class="student-status inactive">Unread</span>
+                                    {% elif message.status == 'read' %}
+                                        <span class="student-status active">Read</span>
+                                    {% else %}
+                                        <span class="student-status active">Replied</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <form
+                                        action="{{ url_for('update_contact_message_status', message_id=message.message_id) }}"
+                                        method="POST"
+                                    >
+                                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                        <select name="status" required>
+                                            <option value="unread" {% if message.status == 'unread' %}selected{% endif %}>Unread</option>
+                                            <option value="read" {% if message.status == 'read' %}selected{% endif %}>Read</option>
+                                            <option value="replied" {% if message.status == 'replied' %}selected{% endif %}>Replied</option>
+                                        </select>
+                                        <button type="submit" class="btn btn-primary">
+                                            Update Status
+                                        </button>
+                                    </form>
 
-                        <tr>
-                            <td>Ali Ahmed</td>
-                            <td>ali@example.com</td>
-                            <td>Course Information</td>
-                            <td>01 Dec 2026</td>
-                            <td><span class="student-status inactive">Unread</span></td>
-                            <td>
-    <button type="button" class="view-message-btn">View</button>
-    <button type="button" class="read-message-btn">Mark as Read</button>
-    <button type="button" class="delete-btn">Delete</button>
-</td>
-                        </tr>
-
-                        <tr>
-                            <td>Usman Khan</td>
-                            <td>usman@example.com</td>
-                            <td>Python Course Inquiry</td>
-                            <td>02 Dec 2026</td>
-                            <td><span class="student-status active">Read</span></td>
-                            <td>
-    <button type="button" class="view-message-btn">View</button>
-    <button type="button" class="read-message-btn">Mark as Read</button>
-    <button type="button" class="delete-btn">Delete</button>
-</td>
-                        </tr>
-
-                        <tr>
-                            <td>Hamza Raza</td>
-                            <td>hamza@example.com</td>
-                            <td>Enrollment Problem</td>
-                            <td>03 Dec 2026</td>
-                            <td><span class="student-status inactive">Unread</span></td>
-                            <td>
-    <button type="button" class="view-message-btn">View</button>
-    <button type="button" class="read-message-btn">Mark as Read</button>
-    <button type="button" class="delete-btn">Delete</button>
-</td>
-                        </tr>
-
-                        <tr>
-                            <td>Ahmed Bilal</td>
-                            <td>ahmed@example.com</td>
-                            <td>General Question</td>
-                            <td>04 Dec 2026</td>
-                            <td><span class="student-status active">Read</span></td>
-                            <td>
-    <button type="button" class="view-message-btn">View</button>
-    <button type="button" class="read-message-btn">Mark as Read</button>
-    <button type="button" class="delete-btn">Delete</button>
-</td>
-                        </tr>
-
-                        <tr>
-                            <td>Muhammad Hassan</td>
-                            <td>hassan@example.com</td>
-                            <td>Study Notes Request</td>
-                            <td>05 Dec 2026</td>
-                            <td><span class="student-status inactive">Unread</span></td>
-                            <td>
-    <button type="button" class="view-message-btn">View</button>
-    <button type="button" class="read-message-btn">Mark as Read</button>
-    <button type="button" class="delete-btn">Delete</button>
-</td>
-                        </tr>
-
+                                    <form
+                                        action="{{ url_for('delete_contact_message', message_id=message.message_id) }}"
+                                        method="POST"
+                                        onsubmit="return confirm('Delete this contact message permanently?');"
+                                    >
+                                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                        <button type="submit" class="btn btn-primary">
+                                            Delete
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                        {% else %}
+                            <tr>
+                                <td colspan="8">No contact messages found.</td>
+                            </tr>
+                        {% endfor %}
                     </tbody>
 
                 </table>

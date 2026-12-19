@@ -12,26 +12,25 @@
 
 <!-- HEADER -->
 <header class="header">
-    <nav class="navbar container">
+    <div class="container navbar">
 
         <a href="/" class="logo">
             Ilmora<span>.</span>
         </a>
 
-        <ul class="nav-links">
-            <li><a href="/">Home</a></li>
-            <li><a href="/courses.html">Courses</a></li>
-            <li><a href="/notes.html">Study Notes</a></li>
-            <li><a href="/about.html">About</a></li>
-            <li><a href="/contact.html">Contact</a></li>
-        </ul>
+        <nav>
+            <ul class="nav-links">
+                <li><a href="/">Home</a></li>
+                <li><a href="/courses.html">Courses</a></li>
+                <li><a href="/notes.html">Study Notes</a></li>
+                <li><a href="/about.html">About</a></li>
+                <li><a href="/contact.html">Contact</a></li>
+            </ul>
+        </nav>
 
-        <div class="nav-buttons">
-            <a href="/login.html" class="login-btn">Login</a>
-            <a href="/signup.html" class="btn btn-primary">Get Started</a>
-        </div>
+        {% include "_auth_navigation.html" %}
 
-    </nav>
+    </div>
 </header>
 
 <!-- COURSES HERO -->
@@ -53,6 +52,14 @@
         <p>Choose a course and start learning today.</p>
     </div>
 
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+            <p class="flash-message {{ category }}" role="status">
+                {{ message }}
+            </p>
+        {% endfor %}
+    {% endwith %}
+
     <!-- COURSE SEARCH -->
     <div class="course-search">
         <input
@@ -67,49 +74,89 @@
 
         {% for course in courses %}
 
-        <a href="{% if course.slug == 'python-programming' %}/python-course.html{% elif course.slug == 'html-css' %}/html-css-course.html{% elif course.slug == 'graphic-design' %}/graphic-design-course.html{% elif course.slug == 'data-science-basics' %}/data-science-course.html{% elif course.slug == 'database-sql' %}/database-sql-course.html{% elif course.slug == 'introduction-to-ai' %}/ai-course.html{% else %}#{% endif %}"
-           class="course-card">
+        <div class="course-card">
 
-            <div class="course-image {% if course.slug == 'python-programming' %}python{% elif course.slug == 'html-css' %}web{% elif course.slug == 'graphic-design' %}design{% elif course.slug == 'data-science-basics' %}data{% elif course.slug == 'database-sql' %}database{% else %}ai{% endif %}">
+            <!-- COURSE DETAILS LINK -->
+            <a href="{% if course.slug == 'python-programming' %}/python-course.html{% elif course.slug == 'html-css' %}/html-css-course.html{% elif course.slug == 'graphic-design' %}/graphic-design-course.html{% elif course.slug == 'data-science-basics' %}/data-science-course.html{% elif course.slug == 'database-sql' %}/database-sql-course.html{% elif course.slug == 'introduction-to-ai' %}/ai-course.html{% else %}#{% endif %}"
+               class="course-card-link">
 
-                {% if course.slug == 'python-programming' %}
-                    🐍
-                {% elif course.slug == 'html-css' %}
-                    🌐
-                {% elif course.slug == 'graphic-design' %}
-                    🎨
-                {% elif course.slug == 'data-science-basics' %}
-                    📊
-                {% elif course.slug == 'database-sql' %}
-                    🗄️
+                <div class="course-image {% if course.slug == 'python-programming' %}python{% elif course.slug == 'html-css' %}web{% elif course.slug == 'graphic-design' %}design{% elif course.slug == 'data-science-basics' %}data{% elif course.slug == 'database-sql' %}database{% else %}ai{% endif %}">
+
+                    {% if course.slug == 'python-programming' %}
+                        🐍
+                    {% elif course.slug == 'html-css' %}
+                        🌐
+                    {% elif course.slug == 'graphic-design' %}
+                        🎨
+                    {% elif course.slug == 'data-science-basics' %}
+                        📊
+                    {% elif course.slug == 'database-sql' %}
+                        🗄️
+                    {% else %}
+                        🤖
+                    {% endif %}
+
+                </div>
+
+                <div class="course-info">
+
+                    <span class="course-category">
+                        {{ course.category }}
+                    </span>
+
+                    <h3>{{ course.title }}</h3>
+
+                    <p>{{ course.description }}</p>
+
+                    <div class="course-bottom">
+                        <span>{{ course.difficulty_level }}</span>
+                        <strong>{{ course.price_label }}</strong>
+                    </div>
+
+                </div>
+
+            </a>
+
+            <!-- ENROLLMENT BUTTON -->
+            <div class="course-enrollment">
+
+                {% if session.get('user_id') %}
+
+                    {% if course.course_id in enrolled_course_ids %}
+
+                        <span class="enrolled-label">
+                            ✓ Already Enrolled
+                        </span>
+
+                    {% else %}
+
+                        <form
+                            action="{{ url_for('enroll_course', course_id=course.course_id) }}"
+                            method="POST"
+                        >
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button type="submit" class="btn btn-primary">
+                                Enroll Now
+                            </button>
+                        </form>
+
+                    {% endif %}
+
                 {% else %}
-                    🤖
+
+                    <a href="{{ url_for('login') }}" class="btn btn-primary">
+                        Login to Enroll
+                    </a>
+
                 {% endif %}
 
             </div>
 
-            <div class="course-info">
-
-                <span class="course-category">
-                    {{ course.category }}
-                </span>
-
-                <h3>{{ course.title }}</h3>
-
-                <p>{{ course.description }}</p>
-
-                <div class="course-bottom">
-                    <span>{{ course.difficulty_level }}</span>
-                    <strong>{{ course.price_label }}</strong>
-                </div>
-
-            </div>
-
-        </a>
+        </div>
 
         {% else %}
 
-        <p>No courses are currently available.</p>
+            <p>No courses are currently available.</p>
 
         {% endfor %}
 

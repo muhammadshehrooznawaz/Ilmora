@@ -1,0 +1,32 @@
+services:
+  - type: web
+    name: ilmora
+    runtime: python
+    plan: free
+    autoDeploy: false
+    buildCommand: pip install -r backend/requirements.txt
+    startCommand: waitress-serve --listen=0.0.0.0:$PORT backend.app:app
+    healthCheckPath: /health
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: NOTE_STORAGE_BACKEND
+        value: upstash_blob
+      - key: TRUSTED_HOSTS
+        value: ilmora.onrender.com
+      - key: TRUST_PROXY_HEADERS
+        value: "true"
+      - key: TRUSTED_PROXY_COUNT
+        value: "1"
+      - key: DB_SSLMODE
+        value: require
+      - key: DB_CONNECT_TIMEOUT
+        value: "10"
+      - key: SECRET_KEY
+        sync: false
+      - key: DATABASE_URL
+        sync: false
+      - key: RATELIMIT_STORAGE_URI
+        sync: false
+      - key: UPSTASH_BLOB_TOKEN
+        sync: false

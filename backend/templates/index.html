@@ -26,31 +26,7 @@
             </nav>
 
 
-<div class="nav-buttons">
-
-    {% if session.get('user_id') %}
-
-        <span class="login-btn">
-            Welcome, {{ session.get('full_name') }}
-        </span>
-
-        <a href="{{ url_for('logout') }}" class="btn btn-primary">
-            Logout
-        </a>
-
-    {% else %}
-
-        <a href="{{ url_for('login') }}" class="login-btn">
-            Login
-        </a>
-
-        <a href="{{ url_for('signup') }}" class="btn btn-primary">
-            Sign Up
-        </a>
-
-    {% endif %}
-
-</div>
+{% include "_auth_navigation.html" %}
 
         </div>
     </header>

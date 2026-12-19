@@ -60,6 +60,7 @@
               id="signupForm"
               action="{{ url_for('signup') }}"
               method="POST">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 
             <div class="signup-field">
                 <label for="fullName">Full Name</label>
@@ -116,6 +117,7 @@
                         name="password"
                         placeholder="Create a password"
                         minlength="8"
+                        maxlength="1024"
                         required
                     >
 
@@ -148,6 +150,7 @@
                         name="confirm_password"
                         placeholder="Confirm your password"
                         minlength="8"
+                        maxlength="1024"
                         required
                     >
 

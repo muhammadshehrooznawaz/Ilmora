@@ -7,7 +7,69 @@
 
     <title>Student Dashboard | Ilmora</title>
 
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        /* COURSE PROGRESS */
+        .course-progress {
+            margin-top: 18px;
+            width: 100%;
+        }
+
+        .course-progress-details {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        .course-progress-details strong {
+            color: #2563eb;
+        }
+
+        .course-progress-bar {
+            width: 100%;
+            height: 9px;
+            margin: 0;
+        }
+
+        .course-progress-fill {
+            display: block;
+            width: 100%;
+            height: 9px;
+            appearance: none;
+            border: none;
+            background: #e5e7eb;
+            border-radius: 20px;
+            overflow: hidden;
+        }
+
+        .course-progress-fill::-webkit-progress-bar {
+            background: #e5e7eb;
+            border-radius: 20px;
+        }
+
+        .course-progress-fill::-webkit-progress-value {
+            background: #2563eb;
+            border-radius: 20px;
+        }
+
+        .course-progress-fill::-moz-progress-bar {
+            background: #2563eb;
+            border-radius: 20px;
+        }
+
+        .course-progress-status {
+            display: inline-block;
+            margin-top: 9px;
+            font-size: 13px;
+            color: #16a34a;
+            font-weight: 600;
+        }
+    </style>
 </head>
 
 <body>
@@ -16,72 +78,89 @@
 <header class="header">
     <nav class="navbar container">
 
-        <a href="index.html" class="logo">
+        <a href="{{ url_for('home') }}" class="logo">
             Ilmora<span>.</span>
         </a>
 
         <ul class="nav-links">
-            <li><a href="index.html">Home</a></li>
-            <li><a href="courses.html">Courses</a></li>
-            <li><a href="notes.html">Study Notes</a></li>
-            <li><a href="about.html">About</a></li>
-            <li><a href="contact.html">Contact</a></li>
+            <li><a href="{{ url_for('home') }}">Home</a></li>
+            <li><a href="{{ url_for('courses') }}">Courses</a></li>
+            <li><a href="{{ url_for('notes') }}">Study Notes</a></li>
+            <li><a href="/about.html">About</a></li>
+            <li><a href="/contact.html">Contact</a></li>
         </ul>
 
         <div class="nav-buttons">
-            <a href="login.html" class="login-btn">Login</a>
-            <a href="signup.html" class="btn btn-primary">Sign Up</a>
+            <span class="login-btn">
+                Welcome, {{ full_name }}
+            </span>
+
+            <form action="{{ url_for('logout') }}" method="POST" class="logout-form">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="btn btn-primary">Logout</button>
+            </form>
         </div>
 
     </nav>
 </header>
 
 
+{% with messages = get_flashed_messages(with_categories=true) %}
+    {% for category, message in messages %}
+        <p class="flash-message {{ category }}" role="status">
+            {{ message }}
+        </p>
+    {% endfor %}
+{% endwith %}
+
 <!-- DASHBOARD HERO -->
 <section class="dashboard-hero">
 
     <div class="dashboard-welcome">
+
         <span>STUDENT DASHBOARD</span>
 
-        <h1>Welcome Back, Student!</h1>
+        <h1>Welcome Back, {{ full_name }}!</h1>
 
         <p>
             Continue your learning journey and achieve
             your educational goals with Ilmora.
         </p>
 
-        <a href="courses.html" class="btn btn-primary">
+        <a href="{{ url_for('courses') }}"
+           class="btn btn-primary">
             Explore Courses
         </a>
+
     </div>
 
 </section>
 
 
-<!-- DASHBOARD STATS -->
+<!-- DASHBOARD STATISTICS -->
 <section class="dashboard-stats">
 
     <div class="dashboard-stat-card">
         <span>📚</span>
-        <h3>06</h3>
+        <h3>{{ stats.available_courses }}</h3>
         <p>Available Courses</p>
     </div>
 
     <div class="dashboard-stat-card">
         <span>🎓</span>
-        <h3>00</h3>
+        <h3>{{ stats.enrolled_courses }}</h3>
         <p>Enrolled Courses</p>
     </div>
 
     <div class="dashboard-stat-card">
         <span>🏆</span>
-        <h3>00</h3>
+        <h3>{{ stats.completed_courses }}</h3>
         <p>Completed Courses</p>
     </div>
 
     <div class="dashboard-stat-card">
         <span>📈</span>
-        <h3>00%</h3>
+        <h3>{{ stats.learning_progress }}%</h3>
         <p>Learning Progress</p>
     </div>
 
@@ -92,87 +171,181 @@
 <section class="dashboard-courses">
 
     <div class="dashboard-section-heading">
+
         <div>
             <span>YOUR LEARNING</span>
             <h2>My Courses</h2>
-            <p>Continue exploring your favorite subjects.</p>
+            <p>Continue exploring your enrolled courses.</p>
         </div>
 
-        <a href="courses.html">View All Courses →</a>
+        <a href="{{ url_for('courses') }}">
+            View All Courses →
+        </a>
+
     </div>
 
 
     <div class="dashboard-course-grid">
 
-        <div class="dashboard-course-card">
-            <div class="dashboard-course-icon">🐍</div>
+        {% if my_courses %}
 
-            <div class="dashboard-course-info">
-                <span>PROGRAMMING</span>
-                <h3>Python Programming</h3>
-                <p>Learn Python programming fundamentals.</p>
-                <a href="python-course.html">Explore Course →</a>
+            {% for course in my_courses %}
+
+                {% set completed = course.completed_lessons|default(0)|int %}
+                {% set total = course.total_lessons|default(0)|int %}
+                {% set progress = course.progress_percentage|default(0)|int %}
+
+                <div class="dashboard-course-card">
+
+                    <div class="dashboard-course-icon">
+                        📚
+                    </div>
+
+                    <div class="dashboard-course-info">
+
+                        <span>
+                            {{ course.category or "GENERAL" }}
+                        </span>
+
+                        <h3>{{ course.title }}</h3>
+
+                        <p>
+                            {{ course.description or "Explore this course and improve your skills." }}
+                        </p>
+
+                        <!-- COURSE PROGRESS -->
+                        <div class="course-progress">
+
+                            <div class="course-progress-details">
+
+                                <span>Course Progress</span>
+
+                                <strong>{{ progress }}%</strong>
+
+                            </div>
+
+                            <div class="course-progress-bar">
+
+                                <progress
+                                    class="course-progress-fill"
+                                    value="{{ [progress, 100]|min }}"
+                                    max="100">
+                                </progress>
+
+                            </div>
+
+                            <div class="course-progress-details">
+                                <span>
+                                    {{ completed }} of {{ total }} lessons completed
+                                </span>
+                            </div>
+
+                            {% if total > 0 and progress >= 100 %}
+
+                                <span class="course-progress-status">
+                                    ✓ Course Completed
+                                </span>
+
+                            {% elif completed > 0 %}
+
+                                <span class="course-progress-status">
+                                    Keep Learning!
+                                </span>
+
+                            {% else %}
+
+                                <span class="course-progress-status">
+                                    Start Learning Today
+                                </span>
+
+                            {% endif %}
+
+                        </div>
+
+                        <a href="{{ url_for('courses') }}">
+                            Continue Learning →
+                        </a>
+
+                    </div>
+
+                </div>
+
+            {% endfor %}
+
+        {% else %}
+
+            <div class="dashboard-course-card">
+
+                <div class="dashboard-course-icon">
+                    📖
+                </div>
+
+                <div class="dashboard-course-info">
+
+                    <h3>No Enrolled Courses Yet</h3>
+
+                    <p>
+                        You have not enrolled in any course yet.
+                        Explore our courses and start learning today.
+                    </p>
+
+                    <a href="{{ url_for('courses') }}">
+                        Browse Courses →
+                    </a>
+
+                </div>
+
             </div>
-        </div>
 
-
-        <div class="dashboard-course-card">
-            <div class="dashboard-course-icon">🌐</div>
-
-            <div class="dashboard-course-info">
-                <span>WEB DEVELOPMENT</span>
-                <h3>HTML & CSS</h3>
-                <p>Learn to create modern websites.</p>
-                <a href="html-css-course.html">Explore Course →</a>
-            </div>
-        </div>
-
-
-        <div class="dashboard-course-card">
-            <div class="dashboard-course-icon">📊</div>
-
-            <div class="dashboard-course-info">
-                <span>DATA SCIENCE</span>
-                <h3>Data Science Basics</h3>
-                <p>Explore data analysis and statistics.</p>
-                <a href="data-science-course.html">Explore Course →</a>
-            </div>
-        </div>
+        {% endif %}
 
     </div>
 
 </section>
 
 
-<!-- QUICK LINKS -->
+<!-- QUICK ACCESS -->
 <section class="dashboard-quick">
 
     <div class="dashboard-section-heading">
+
         <div>
             <span>QUICK ACCESS</span>
             <h2>Explore Ilmora</h2>
         </div>
+
     </div>
 
 
     <div class="dashboard-quick-grid">
 
-        <a href="courses.html" class="dashboard-quick-card">
+        <a href="{{ url_for('courses') }}"
+           class="dashboard-quick-card">
+
             <span>📚</span>
             <h3>Browse Courses</h3>
             <p>Discover new learning opportunities.</p>
+
         </a>
 
-        <a href="notes.html" class="dashboard-quick-card">
+
+        <a href="{{ url_for('notes') }}"
+           class="dashboard-quick-card">
+
             <span>📝</span>
             <h3>Study Notes</h3>
             <p>Explore educational notes and resources.</p>
+
         </a>
 
-        <a href="about.html" class="dashboard-quick-card">
+
+        <a href="/about.html"
+           class="dashboard-quick-card">
+
             <span>ℹ️</span>
             <h3>About Ilmora</h3>
             <p>Learn more about our platform.</p>
+
         </a>
 
     </div>
@@ -186,26 +359,39 @@
     <div class="footer-content container">
 
         <div>
-            <h2 class="footer-logo">Ilmora<span>.</span></h2>
+
+            <a href="{{ url_for('home') }}"
+               class="logo footer-logo">
+                Ilmora<span>.</span>
+            </a>
+
             <p>Learn. Grow. Succeed.</p>
             <p>Education for everyone, everywhere.</p>
+
         </div>
 
+
         <div class="footer-links">
-            <a href="index.html">Home</a>
-            <a href="courses.html">Courses</a>
-            <a href="notes.html">Study Notes</a>
-            <a href="about.html">About Us</a>
-            <a href="contact.html">Contact Us</a>
+
+            <a href="{{ url_for('home') }}">Home</a>
+            <a href="{{ url_for('courses') }}">Courses</a>
+            <a href="{{ url_for('notes') }}">Study Notes</a>
+            <a href="/about.html">About Us</a>
+            <a href="/contact.html">Contact Us</a>
+
         </div>
 
     </div>
+
 
     <div class="copyright">
         <p>© 2026 Ilmora. All Rights Reserved.</p>
     </div>
 
 </footer>
+
+
+<script src="{{ url_for('static', filename='js/script.js') }}"></script>
 
 </body>
 </html>

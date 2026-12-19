@@ -31,7 +31,10 @@
 
         <div class="admin-sidebar-bottom">
             <a href="index.html">Visit Website</a>
-            <a href="login.html">Logout</a>
+            <form action="{{ url_for('logout') }}" method="POST" class="logout-form">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit">Logout</button>
+            </form>
         </div>
     </aside>
 
@@ -51,21 +54,29 @@
             <p>View and manage all registered students on Ilmora.</p>
         </section>
 
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+                <p class="flash-message {{ category }}" role="status">
+                    {{ message }}
+                </p>
+            {% endfor %}
+        {% endwith %}
+
         <!-- STUDENT STATS -->
         <section class="admin-stats">
 
             <div class="admin-stat-card">
-                <h3>05</h3>
+                <h3>{{ stats.total_students }}</h3>
                 <p>Total Students</p>
             </div>
 
             <div class="admin-stat-card">
-                <h3>03</h3>
+                <h3>{{ stats.active_students }}</h3>
                 <p>Active Students</p>
             </div>
 
             <div class="admin-stat-card">
-                <h3>02</h3>
+                <h3>{{ stats.inactive_students }}</h3>
                 <p>Inactive Students</p>
             </div>
 
@@ -84,80 +95,64 @@
 
                     <thead>
                         <tr>
+                            <th>User ID</th>
                             <th>Student</th>
                             <th>Email Address</th>
-                            <th>Course</th>
-                            <th>Join Date</th>
+                            <th>Registration Date</th>
                             <th>Status</th>
                             <th>Actions</th>
                         </tr>
                     </thead>
 
                     <tbody>
-                        <tr>
-                            <td>Muhammad Ali</td>
-                            <td>ali@example.com</td>
-                            <td>Python</td>
-                            <td>01 Dec 2026</td>
-                            <td><span class="student-status active">Active</span></td>
-                            <td>
-    <button type="button" class="view-student-btn">View</button>
-    <button type="button" class="edit-btn">Edit</button>
-    <button type="button" class="delete-btn">Delete</button>
-</td>
-                        </tr>
-
-                        <tr>
-                            <td>Ahmed Khan</td>
-                            <td>ahmed@example.com</td>
-                            <td>Data Science</td>
-                            <td>02 Dec 2026</td>
-                            <td><span class="student-status active">Active</span></td>
-                            <td>
-    <button type="button" class="view-student-btn">View</button>
-    <button type="button" class="edit-btn">Edit</button>
-    <button type="button" class="delete-btn">Delete</button>
-</td>
-                        </tr>
-
-                        <tr>
-                            <td>Usman Raza</td>
-                            <td>usman@example.com</td>
-                            <td>Graphic Design</td>
-                            <td>03 Dec 2026</td>
-                            <td><span class="student-status inactive">Inactive</span></td>
-                            <td>
-    <button type="button" class="view-student-btn">View</button>
-    <button type="button" class="edit-btn">Edit</button>
-    <button type="button" class="delete-btn">Delete</button>
-</td>
-                        </tr>
-
-                        <tr>
-                            <td>Hamza Ali</td>
-                            <td>hamza@example.com</td>
-                            <td>HTML & CSS</td>
-                            <td>04 Dec 2026</td>
-                            <td><span class="student-status active">Active</span></td>
-                            <td>
-    <button type="button" class="view-student-btn">View</button>
-    <button type="button" class="edit-btn">Edit</button>
-    <button type="button" class="delete-btn">Delete</button>
-</td>
-                        </tr>
-
-                        <tr>
-                            <td>Bilal Ahmed</td>
-                            <td>bilal@example.com</td>
-                            <td>Database & SQL</td>
-                            <td>05 Dec 2026</td>
-                            <td><span class="student-status inactive">Inactive</span></td>
-                            <td>
-    <button type="button" class="view-student-btn">View</button>
-    <button type="button" class="edit-btn">Edit</button>
-    <button type="button" class="delete-btn">Delete</button>
-</td>
-                        </tr>
+                        {% for student in students %}
+                            <tr>
+                                <td>{{ student.user_id }}</td>
+                                <td>{{ student.full_name }}</td>
+                                <td>{{ student.email }}</td>
+                                <td>
+                                    {% if student.created_at %}
+                                        {{ student.created_at.strftime('%b %d, %Y') }}
+                                    {% else %}
+                                        —
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if student.is_active %}
+                                        <span class="student-status active">Active</span>
+                                    {% else %}
+                                        <span class="student-status inactive">Inactive</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if student.is_active %}
+                                        <form
+                                            action="{{ url_for('update_student_status', user_id=student.user_id, action='deactivate') }}"
+                                            method="POST"
+                                        >
+                                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                            <button type="submit" class="btn btn-primary">
+                                                Deactivate
+                                            </button>
+                                        </form>
+                                    {% else %}
+                                        <form
+                                            action="{{ url_for('update_student_status', user_id=student.user_id, action='reactivate') }}"
+                                            method="POST"
+                                        >
+                                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                            <button type="submit" class="btn btn-primary">
+                                                Reactivate
+                                            </button>
+                                        </form>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% else %}
+                            <tr>
+                                <td colspan="6">No student accounts found.</td>
+                            </tr>
+                        {% endfor %}
                     </tbody>
 
                 </table>

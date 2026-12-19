@@ -1,0 +1,283 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Edit Course | Ilmora</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+<div class="admin-layout">
+
+    <!-- SIDEBAR -->
+    <aside class="admin-sidebar">
+
+        <a href="/" class="admin-logo">Ilmora.</a>
+
+        <p class="admin-menu-title">MAIN MENU</p>
+
+        <nav class="admin-menu">
+            <a href="/admin.html">📊 Dashboard</a>
+            <a href="/students.html">👥 Students</a>
+            <a href="/admin-courses.html" class="active">📚 Courses</a>
+            <a href="/admin-enrollments.html">📝 Enrollments</a>
+            <a href="/admin-notes.html">📖 Study Notes</a>
+            <a href="/admin-messages.html">✉️ Messages</a>
+        </nav>
+
+        <div class="admin-sidebar-bottom">
+            <a href="/">Visit Website</a>
+            <form action="{{ url_for('logout') }}" method="POST" class="logout-form">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit">Logout</button>
+            </form>
+        </div>
+
+    </aside>
+
+
+    <!-- MAIN CONTENT -->
+    <main class="admin-main">
+
+        <!-- TOPBAR -->
+        <header class="admin-topbar">
+
+            <h2>Edit Course</h2>
+
+            <div class="admin-profile">
+                <div class="admin-avatar">A</div>
+                <span>{{ session.get('full_name', 'Administrator') }}</span>
+            </div>
+
+        </header>
+
+
+        <!-- PAGE INTRO -->
+        <section class="admin-welcome">
+
+            <h1>Update Course</h1>
+
+            <p>
+                Edit your course information and keep your content updated.
+            </p>
+
+        </section>
+
+
+        <!-- FLASH MESSAGES -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+
+            {% if messages %}
+
+                {% for category, message in messages %}
+
+                    <div class="flash-message {{ category }}">
+                        {{ message }}
+                    </div>
+
+                {% endfor %}
+
+            {% endif %}
+
+        {% endwith %}
+
+
+        <!-- EDIT COURSE FORM -->
+        <section class="admin-activity">
+
+            <div class="admin-section-heading">
+
+                <h2>{{ course.title }}</h2>
+
+            </div>
+
+
+            <form
+                action="{{ url_for('edit_course', course_id=course.course_id) }}"
+                method="POST"
+                class="admin-form"
+            >
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                <!-- COURSE TITLE -->
+                <div class="form-group">
+
+                    <label for="title">Course Title</label>
+
+                    <input
+                        type="text"
+                        id="title"
+                        name="title"
+                        value="{{ course.title }}"
+                        placeholder="Enter course title"
+                        maxlength="150"
+                        required
+                    >
+
+                </div>
+
+
+                <!-- CATEGORY -->
+                <div class="form-group">
+
+                    <label for="category">Course Category</label>
+
+                    <input
+                        type="text"
+                        id="category"
+                        name="category"
+                        value="{{ course.category }}"
+                        placeholder="e.g. Programming, Data Science"
+                        required
+                    >
+
+                </div>
+
+
+                <!-- DIFFICULTY LEVEL -->
+                <div class="form-group">
+
+                    <label for="difficulty_level">
+                        Difficulty Level
+                    </label>
+
+                    <select
+                        id="difficulty_level"
+                        name="difficulty_level"
+                        required
+                    >
+
+                        <option
+                            value="Beginner"
+                            {% if course.difficulty_level == 'Beginner' %}selected{% endif %}
+                        >
+                            Beginner
+                        </option>
+
+                        <option
+                            value="Intermediate"
+                            {% if course.difficulty_level == 'Intermediate' %}selected{% endif %}
+                        >
+                            Intermediate
+                        </option>
+
+                        <option
+                            value="Advanced"
+                            {% if course.difficulty_level == 'Advanced' %}selected{% endif %}
+                        >
+                            Advanced
+                        </option>
+
+                    </select>
+
+                </div>
+
+
+                <!-- PRICE -->
+                <div class="form-group">
+
+                    <label for="price_label">Course Price</label>
+
+                    <input
+                        type="text"
+                        id="price_label"
+                        name="price_label"
+                        value="{{ course.price_label }}"
+                        placeholder="e.g. Free or Rs. 2000"
+                        required
+                    >
+
+                </div>
+
+
+                <!-- DESCRIPTION -->
+                <div class="form-group">
+
+                    <label for="description">
+                        Course Description
+                    </label>
+
+                    <textarea
+                        id="description"
+                        name="description"
+                        rows="6"
+                        placeholder="Write course description..."
+                        required
+                    >{{ course.description }}</textarea>
+
+                </div>
+
+
+                <!-- COURSE STATUS -->
+                <div class="form-group">
+
+                    <label for="status">Course Status</label>
+
+                    <select
+                        id="status"
+                        name="status"
+                        required
+                    >
+
+                        <option
+                            value="published"
+                            {% if course.status == 'published' %}selected{% endif %}
+                        >
+                            Published
+                        </option>
+
+                        <option
+                            value="draft"
+                            {% if course.status == 'draft' %}selected{% endif %}
+                        >
+                            Draft
+                        </option>
+
+                    </select>
+
+                </div>
+
+
+                <!-- FORM BUTTONS -->
+                <div class="form-actions">
+
+                    <button
+                        type="submit"
+                        class="save-course-btn"
+                    >
+                        Update Course
+                    </button>
+
+                    <a
+                        href="{{ url_for('admin_courses') }}"
+                        class="cancel-btn"
+                    >
+                        Cancel
+                    </a>
+
+                </div>
+
+            </form>
+
+        </section>
+
+
+        <!-- FOOTER -->
+        <footer class="admin-footer">
+
+            <p>© 2026 Ilmora. All Rights Reserved.</p>
+
+        </footer>
+
+    </main>
+
+</div>
+
+</body>
+</html>

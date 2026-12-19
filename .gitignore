@@ -6,6 +6,9 @@ venv/
 
 # Environment variables
 .env
+backend/uploads/
+backend/static/uploads/notes/
+backups/
 
 # Editor settings
 .vscode/

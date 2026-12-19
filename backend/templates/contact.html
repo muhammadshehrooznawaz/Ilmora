@@ -28,10 +28,7 @@
             <li><a href="contact.html">Contact</a></li>
         </ul>
 
-        <div class="nav-buttons">
-    <a href="login.html" class="login-btn">Login</a>
-    <a href="signup.html" class="btn btn-primary">Get Started</a>
-</div>
+        {% include "_auth_navigation.html" %}
 
     </nav>
 </header>
@@ -96,13 +93,29 @@
 
             <h2>Send Us a Message</h2>
 
-            <form id="contactForm">
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% for category, message in messages %}
+                    <p class="flash-message {{ category }}" role="status">
+                        {{ message }}
+                    </p>
+                {% endfor %}
+            {% endwith %}
+
+            <form
+                id="contactForm"
+                action="{{ url_for('contact') }}"
+                method="POST"
+            >
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 
                 <label for="name">Full Name</label>
                 <input
                     type="text"
                     id="name"
+                    name="name"
                     placeholder="Enter your name"
+                    maxlength="150"
+                    value="{{ contact_values.get('name', '') }}"
                     required
                 >
 
@@ -110,7 +123,10 @@
                 <input
                     type="email"
                     id="email"
+                    name="email"
                     placeholder="Enter your email"
+                    maxlength="254"
+                    value="{{ contact_values.get('email', '') }}"
                     required
                 >
 
@@ -118,23 +134,32 @@
                 <input
                     type="text"
                     id="subject"
+                    name="subject"
                     placeholder="Enter message subject"
+                    maxlength="200"
+                    value="{{ contact_values.get('subject', '') }}"
                     required
                 >
 
                 <label for="message">Your Message</label>
                 <textarea
                     id="message"
+                    name="message"
                     rows="5"
+                    maxlength="5000"
                     placeholder="Write your message here..."
                     required
-                ></textarea>
+                >{{ contact_values.get('message', '') }}</textarea>
 
                 <button type="submit" class="send-btn">
                     Send Message
                 </button>
 
-                <p id="formStatus" role="status"></p>
+                {% if contact_error %}
+                    <p id="formStatus" class="flash-message error" role="alert">
+                        {{ contact_error }}
+                    </p>
+                {% endif %}
 
             </form>
 

@@ -4,8 +4,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <title>Add Study Notes | Ilmora</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
 </head>
 
 <body>
@@ -14,41 +17,79 @@
 
     <!-- SIDEBAR -->
     <aside class="admin-sidebar">
-        <a href="index.html" class="admin-logo">Ilmora<span>.</span></a>
+
+        <a href="{{ url_for('home') }}" class="admin-logo">
+            Ilmora<span>.</span>
+        </a>
 
         <p class="admin-menu-title">MAIN MENU</p>
 
         <nav class="admin-menu">
-            <a href="admin.html">📊 Dashboard</a>
-            <a href="students.html">👥 Students</a>
-            <a href="admin-courses.html">📚 Courses</a>
-            <a href="admin-enrollments.html">📝 Enrollments</a>
-            <a href="admin-notes.html" class="active">📖 Study Notes</a>
-            <a href="admin-messages.html">✉️ Messages</a>
+            <a href="{{ url_for('show_page', page='admin.html') }}">📊 Dashboard</a>
+            <a href="{{ url_for('show_page', page='students.html') }}">👥 Students</a>
+            <a href="{{ url_for('admin_courses') }}">📚 Courses</a>
+            <a href="{{ url_for('show_page', page='admin-enrollments.html') }}">📝 Enrollments</a>
+            <a href="{{ url_for('admin_notes') }}" class="active">📖 Study Notes</a>
+            <a href="{{ url_for('show_page', page='admin-messages.html') }}">✉️ Messages</a>
         </nav>
 
         <div class="admin-sidebar-bottom">
-            <a href="index.html">🌐 Visit Website</a>
-            <a href="login.html">↪ Logout</a>
+            <a href="{{ url_for('home') }}">🌐 Visit Website</a>
+            <form action="{{ url_for('logout') }}" method="POST" class="logout-form">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit">↪ Logout</button>
+            </form>
         </div>
+
     </aside>
+
 
     <!-- MAIN CONTENT -->
     <main class="admin-main">
 
+        <!-- TOPBAR -->
         <header class="admin-topbar">
+
             <h2>Add New Study Notes</h2>
 
             <div class="admin-profile">
                 <div class="admin-avatar">A</div>
                 <span>Administrator</span>
             </div>
+
         </header>
 
+
+        <!-- PAGE INTRODUCTION -->
         <section class="admin-welcome">
+
             <h1>Upload Study Material</h1>
-            <p>Add educational notes and PDF resources for students.</p>
+
+            <p>
+                Add educational notes and PDF resources
+                for students.
+            </p>
+
         </section>
+
+
+        <!-- FLASH MESSAGES -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+
+            {% if messages %}
+
+                {% for category, message in messages %}
+
+                    <div class="alert {{ category }}">
+                        {{ message }}
+                    </div>
+
+                {% endfor %}
+
+            {% endif %}
+
+        {% endwith %}
+
 
         <!-- NOTES FORM -->
         <section class="add-course-section">
@@ -59,76 +100,165 @@
                     <h2>Study Notes Information</h2>
                 </div>
 
-                <form class="add-course-form" id="addNotesForm">
 
+                <!-- DATABASE CONNECTED FORM -->
+                <form
+                    class="add-course-form"
+                    id="addNotesForm"
+                    method="POST"
+                    action="{{ url_for('add_notes') }}"
+                    enctype="multipart/form-data"
+                >
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                    <!-- NOTE TITLE -->
                     <div class="add-course-field">
-                        <label for="noteTitle">Note Title</label>
-                        <input type="text" id="noteTitle"
-                               placeholder="Enter notes title" required>
-                    </div>
 
-                    <div class="add-course-row">
+                        <label for="noteTitle">
+                            Note Title
+                        </label>
 
-                        <div class="add-course-field">
-                            <label for="noteSubject">Subject</label>
-                            <select id="noteSubject" required>
-                                <option value="">Select Subject</option>
-                                <option>Programming</option>
-                                <option>Web Development</option>
-                                <option>Data Science</option>
-                                <option>Database</option>
-                                <option>Graphic Design</option>
-                                <option>Artificial Intelligence</option>
-                            </select>
-                        </div>
-
-                        <div class="add-course-field">
-                            <label for="noteCourse">Related Course</label>
-                            <select id="noteCourse" required>
-                                <option value="">Select Course</option>
-                                <option>Python Programming</option>
-                                <option>HTML & CSS</option>
-                                <option>Graphic Design</option>
-                                <option>Data Science</option>
-                                <option>Database & SQL</option>
-                                <option>Artificial Intelligence</option>
-                            </select>
-                        </div>
+                        <input
+                            type="text"
+                            id="noteTitle"
+                            name="note_title"
+                            placeholder="Enter notes title"
+                            required
+                        >
 
                     </div>
 
-                    <div class="add-course-field">
-                        <label for="noteDescription">Description</label>
-                        <textarea id="noteDescription" rows="5"
-                                  placeholder="Write notes description..." required></textarea>
-                    </div>
 
+                    <!-- SUBJECT AND LESSON -->
                     <div class="add-course-field">
-                        <label for="noteFile">Upload PDF File</label>
-                        <input type="file" id="noteFile" accept=".pdf,application/pdf">
-                    </div>
 
-                    <div class="add-course-field">
-                        <label for="noteStatus">Publication Status</label>
-                        <select id="noteStatus">
-                            <option>Published</option>
-                            <option>Draft</option>
+                        <label for="lessonId">
+                            Select Subject / Lesson
+                        </label>
+
+                        <select
+                            id="lessonId"
+                            name="lesson_id"
+                            required
+                        >
+
+                            <option value="">
+                                Select Subject and Lesson
+                            </option>
+
+                            {% for lesson in lessons %}
+
+                                <option value="{{ lesson.lesson_id }}">
+
+                                    {{ lesson.subject_title }}
+                                    — {{ lesson.lesson_title }}
+
+                                </option>
+
+                            {% endfor %}
+
                         </select>
+
                     </div>
 
+
+                    <!-- DESCRIPTION -->
+                    <div class="add-course-field">
+
+                        <label for="noteDescription">
+                            Description
+                        </label>
+
+                        <textarea
+                            id="noteDescription"
+                            name="description"
+                            rows="4"
+                            placeholder="Write notes description..."
+                            required
+                        ></textarea>
+
+                    </div>
+
+
+                    <!-- NOTE CONTENT -->
+                    <div class="add-course-field">
+
+                        <label for="noteContent">
+                            Notes Content
+                        </label>
+
+                        <textarea
+                            id="noteContent"
+                            name="content"
+                            rows="8"
+                            placeholder="Write your study notes here..."
+                            required
+                        ></textarea>
+
+                    </div>
+
+
+                    <!-- PDF FILE -->
+                    <div class="add-course-field">
+
+                        <label for="noteFile">
+                            Upload PDF File (Optional)
+                        </label>
+
+                        <input
+                            type="file"
+                            id="noteFile"
+                            name="note_file"
+                            accept=".pdf,application/pdf"
+                        >
+
+                    </div>
+
+
+                    <!-- PUBLICATION STATUS -->
+                    <div class="add-course-field">
+
+                        <label for="noteStatus">
+                            Publication Status
+                        </label>
+
+                        <select
+                            id="noteStatus"
+                            name="status"
+                            required
+                        >
+
+                            <option value="published">
+                                Published
+                            </option>
+
+                            <option value="draft">
+                                Draft
+                            </option>
+
+                        </select>
+
+                    </div>
+
+
+                    <!-- FORM BUTTONS -->
                     <div class="add-course-buttons">
 
-                        <a href="admin-notes.html" class="cancel-course-btn">
+                        <a
+                            href="{{ url_for('admin_notes') }}"
+                            class="cancel-course-btn"
+                        >
                             Cancel
                         </a>
 
-                        <button type="submit" class="save-course-btn">
+                        <button
+                            type="submit"
+                            class="save-course-btn"
+                        >
                             Save Study Notes
                         </button>
 
                     </div>
-
-                    <p id="notesStatusMessage"></p>
 
                 </form>
 
@@ -136,14 +266,23 @@
 
         </section>
 
+
+        <!-- FOOTER -->
         <footer class="admin-footer">
-            <p>© 2026 Ilmora. All Rights Reserved.</p>
+
+            <p>
+                © 2026 Ilmora. All Rights Reserved.
+            </p>
+
         </footer>
 
     </main>
 
 </div>
 
+
+<!-- JAVASCRIPT -->
 <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+
 </body>
 </html>
