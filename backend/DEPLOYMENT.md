@@ -169,7 +169,82 @@ operation limits. Keep an eye on usage; exceeding free operation/egress caps
 can interrupt access for the rest of the billing month, while exceeding
 storage makes the bucket read-only. Keep the bucket token server-side only.
 
-### Neon schema and backups
+### Neon schema diagnosis and safe setup
+
+The application does not run schema DDL at startup. `backend/schema/ilmora_schema.sql`
+is the schema-only baseline for a known-empty database; it is not safe to apply
+blindly to an existing database. The scripts below do not load the root `.env`
+file. They require an explicitly supplied process environment connection and
+TLS (`DB_SSLMODE` or `DATABASE_URL`'s `sslmode`). They never print connection
+strings or credentials.
+
+First identify the Neon project, branch, and database privately from the
+`DATABASE_URL` configured in Vercel. In that exact database's Neon SQL Editor,
+run this read-only inspection. It returns the current database, schema, path,
+and presence of Ilmora tables; it does not change data or schema.
+
+```sql
+SELECT current_database() AS database_name,
+       current_schema() AS current_schema,
+       current_setting('search_path') AS search_path;
+
+SELECT table_schema, table_name
+FROM information_schema.tables
+WHERE table_type = 'BASE TABLE'
+  AND table_name IN (
+    'users', 'subjects', 'courses', 'lessons', 'enrollments',
+    'course_subjects', 'lesson_progress', 'notes', 'contact_messages'
+  )
+ORDER BY table_schema, table_name;
+```
+
+For automated column validation, set the chosen database connection in the
+local process environment through an approved secret manager (not a command
+argument or a checked-in file), then run from the repository root. The script
+requires an expected database name and reports the actual one without printing
+the connection string:
+
+```powershell
+.\.venv\Scripts\python.exe .\backend\diagnose_schema.py `
+  --expected-database '<database-name-verified-in-Neon>'
+```
+
+The diagnostic is read-only. It checks the active database, current schema,
+effective `search_path`, all nine required public tables, required column
+types/lengths/nullability/defaults/identity properties, and primary keys. A
+missing table is distinct from an existing incompatible table. If the
+diagnostic reports a database mismatch or that `public` is not in the effective
+path, or if a required table exists only in another schema, stop; do not run
+setup. Runtime SQL failure logs include SQLSTATE and safe schema/relation names
+when PostgreSQL supplies them, but never include exception text or credentials.
+
+The setup script defaults to a dry run and only plans missing tables:
+
+```powershell
+.\.venv\Scripts\python.exe .\backend\apply_missing_schema.py `
+  --expected-database '<database-name-verified-in-Neon>'
+```
+
+After confirming the expected database, review the dry-run output and take a
+verified database backup. To apply, repeat with `--apply`:
+
+```powershell
+.\.venv\Scripts\python.exe .\backend\apply_missing_schema.py `
+  --expected-database '<database-name-verified-in-Neon>' --apply
+```
+
+The script rechecks the database identity and schema inside a transaction under
+an advisory lock. It creates only currently missing tables, with their baseline
+constraints and indexes; it adds the timestamp function/triggers only for new
+tables that need them. Existing tables are never altered. If an existing table
+or view has an incompatible required column or primary key, if a required table
+exists only outside `public`, if the database name differs, or if `public` is
+not in the active search path, it stops and rolls back. The script contains no
+row insert/update/delete, truncate, or drop
+operation. Running it again after success is a no-op. It is an explicit
+operator tool and is not run during Vercel startup.
+
+### Neon backups
 
 For the application, use Neon’s pooled connection URL with TLS enabled. The
 application accepts `DATABASE_URL` as well as the individual `DB_*` settings;

@@ -1,4 +1,4 @@
-﻿// ILMORA STUDY NOTES SEARCH
+// ILMORA STUDY NOTES SEARCH
 
 const noteSearch = document.getElementById("noteSearch");
 const noteCards = document.querySelectorAll(".note-card");
@@ -78,7 +78,7 @@ if (addNotesForm && addNotesForm.dataset.vercelDirectUpload === "true") {
         if (submitButton) {
             submitButton.disabled = true;
         }
-        status.textContent = "Uploading PDF securelyâ€¦";
+        status.textContent = "Uploading PDF securely…";
 
         try {
             const signingResponse = await fetch(addNotesForm.dataset.uploadUrl, {
@@ -107,7 +107,7 @@ if (addNotesForm && addNotesForm.dataset.vercelDirectUpload === "true") {
 
             uploadedFilename.value = uploadGrant.filename;
             fileInput.value = "";
-            status.textContent = "PDF uploaded. Saving study noteâ€¦";
+            status.textContent = "PDF uploaded. Saving study note…";
             HTMLFormElement.prototype.submit.call(addNotesForm);
         } catch (error) {
             status.textContent = error.message || "PDF upload failed. Please try again.";
@@ -730,7 +730,7 @@ print(numbers[2])</code></pre>
                         <ul>
                             <li>2x + 5</li>
                             <li>3a - 7</li>
-                            <li>xÂ² + 4x + 4</li>
+                            <li>x² + 4x + 4</li>
                         </ul>
 
                         <h4>Like Terms</h4>
@@ -777,13 +777,13 @@ print(numbers[2])</code></pre>
                         <p>A quadratic equation is an equation in which the highest power of the variable is two.</p>
 
                         <h4>General Form</h4>
-                        <p>axÂ² + bx + c = 0, where a is not equal to zero.</p>
+                        <p>ax² + bx + c = 0, where a is not equal to zero.</p>
 
                         <h4>Quadratic Formula</h4>
-                        <p>x = (-b Â± âˆš(bÂ² - 4ac)) / 2a</p>
+                        <p>x = (-b ± √(b² - 4ac)) / 2a</p>
 
                         <h4>Example</h4>
-                        <p>Solve: xÂ² - 5x + 6 = 0</p>
+                        <p>Solve: x² - 5x + 6 = 0</p>
                         <p>Factorizing:</p>
                         <p>(x - 2)(x - 3) = 0</p>
                         <p>Therefore, x = 2 or x = 3.</p>
@@ -869,13 +869,13 @@ print(numbers[2])</code></pre>
 
                         <h4>Common Formulas</h4>
                         <ul>
-                            <li>Square Area = Side Ã— Side</li>
-                            <li>Square Perimeter = 4 Ã— Side</li>
-                            <li>Rectangle Area = Length Ã— Width</li>
-                            <li>Rectangle Perimeter = 2 Ã— (Length + Width)</li>
-                            <li>Triangle Area = Â½ Ã— Base Ã— Height</li>
-                            <li>Circle Area = Ï€ Ã— RadiusÂ²</li>
-                            <li>Circle Circumference = 2 Ã— Ï€ Ã— Radius</li>
+                            <li>Square Area = Side × Side</li>
+                            <li>Square Perimeter = 4 × Side</li>
+                            <li>Rectangle Area = Length × Width</li>
+                            <li>Rectangle Perimeter = 2 × (Length + Width)</li>
+                            <li>Triangle Area = ½ × Base × Height</li>
+                            <li>Circle Area = π × Radius²</li>
+                            <li>Circle Circumference = 2 × π × Radius</li>
                         </ul>
                     `
                 }
@@ -1028,11 +1028,11 @@ print(numbers[2])</code></pre>
                         <p>A derivative measures the instantaneous rate of change of a function with respect to a variable.</p>
 
                         <h4>Power Rule</h4>
-                        <p>If f(x) = xâ¿, then f'(x) = n Ã— xâ¿â»Â¹.</p>
+                        <p>If f(x) = xⁿ, then f'(x) = n × xⁿ⁻¹.</p>
 
                         <h4>Example</h4>
-                        <p>f(x) = xÂ³</p>
-                        <p>f'(x) = 3xÂ²</p>
+                        <p>f(x) = x³</p>
+                        <p>f'(x) = 3x²</p>
 
                         <h4>Applications</h4>
                         <ul>
@@ -1049,10 +1049,10 @@ print(numbers[2])</code></pre>
                         <p>Integration is a mathematical process used to calculate accumulation, areas under curves and antiderivatives.</p>
 
                         <h4>Basic Power Rule</h4>
-                        <p>âˆ« xâ¿ dx = xâ¿âºÂ¹ / (n + 1) + C, where n is not equal to -1.</p>
+                        <p>∫ xⁿ dx = xⁿ⁺¹ / (n + 1) + C, where n is not equal to -1.</p>
 
                         <h4>Example</h4>
-                        <p>âˆ« xÂ² dx = xÂ³/3 + C</p>
+                        <p>∫ x² dx = x³/3 + C</p>
 
                         <h4>Applications</h4>
                         <ul>
@@ -1770,7 +1770,7 @@ print(numbers[2])</code></pre>
                 }
             ]
         },
-
+              
 pythonDS: {
     title: "Python for Data Science",
     description: "Learn Python fundamentals and essential libraries used in data science.",
@@ -2362,10 +2362,10 @@ normalization: {
             title: "Functional Dependencies and Keys",
             content: `
                 <h4>What is Functional Dependency?</h4>
-                <p>A functional dependency describes a relationship between attributes in a table. If attribute A determines attribute B, it is written as A â†’ B.</p>
+                <p>A functional dependency describes a relationship between attributes in a table. If attribute A determines attribute B, it is written as A → B.</p>
 
                 <h4>Example</h4>
-                <pre><code>Student_ID â†’ Student_Name</code></pre>
+                <pre><code>Student_ID → Student_Name</code></pre>
                 <p>This means each Student_ID determines one Student_Name, assuming Student_ID is unique.</p>
 
                 <h4>Types of Keys</h4>
@@ -2436,7 +2436,7 @@ Course_ID | Course_Name
                 <p>Higher normal forms help create well-structured databases and reduce complex forms of data redundancy.</p>
             `
         }
-
+   
     ]
 },
 
@@ -2969,7 +2969,7 @@ responsiveDesign: {
         noteContent.innerHTML = selectedNotes.topics.map(function(topic, index) {
             return `
                 <div class="note-card">
-                    <div class="note-icon">ðŸ“–</div>
+                    <div class="note-icon">📖</div>
                     <div class="note-details">
                         <h3>${index + 1}. ${topic.title}</h3>
                         <div class="note-text">
@@ -2988,11 +2988,11 @@ responsiveDesign: {
     }
 
 
-
+   
 // DYNAMIC BACK BUTTON ROUTING
 
 let backLink = "computer-science-notes.html";
-let backButtonText = "â† Back to Computer Science Notes";
+let backButtonText = "← Back to Computer Science Notes";
 
 // Mathematics Topics
 const mathematicsTopics = [
@@ -3046,32 +3046,32 @@ const computerScienceTopics = [
 if (mathematicsTopics.includes(selectedTopic)) {
 
     backLink = "mathematics-notes.html";
-    backButtonText = "â† Back to Mathematics Notes";
+    backButtonText = "← Back to Mathematics Notes";
 
 } else if (englishTopics.includes(selectedTopic)) {
 
     backLink = "english-notes.html";
-    backButtonText = "â† Back to English Notes";
+    backButtonText = "← Back to English Notes";
 
 } else if (dataScienceTopics.includes(selectedTopic)) {
 
     backLink = "data-science-notes.html";
-    backButtonText = "â† Back to Data Science Notes";
+    backButtonText = "← Back to Data Science Notes";
 
 } else if (databaseTopics.includes(selectedTopic)) {
 
     backLink = "database-notes.html";
-    backButtonText = "â† Back to Database Notes";
+    backButtonText = "← Back to Database Notes";
 
 } else if (webDevelopmentTopics.includes(selectedTopic)) {
 
     backLink = "web-development-notes.html";
-    backButtonText = "â† Back to Web Development Notes";
+    backButtonText = "← Back to Web Development Notes";
 
 } else if (computerScienceTopics.includes(selectedTopic)) {
 
     backLink = "computer-science-notes.html";
-    backButtonText = "â† Back to Computer Science Notes";
+    backButtonText = "← Back to Computer Science Notes";
 
 }
 
@@ -3092,3 +3092,5 @@ if (mathematicsTopics.includes(selectedTopic)) {
     }
 
 }
+
+

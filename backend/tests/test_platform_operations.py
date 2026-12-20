@@ -6,6 +6,7 @@ import subprocess
 import sys
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
 from unittest.mock import patch
 
 import backend.app as app_module
@@ -206,6 +207,35 @@ class PlatformOperationsTests(unittest.TestCase):
         self.assertEqual(event["error_type"], "RuntimeError")
         self.assertNotIn("submitted message", output)
         self.assertNotIn("password", output)
+
+    def test_database_failure_logs_safe_sqlstate_and_relation_metadata(self):
+        class FakeUndefinedTable(Exception):
+            pgcode = "42P01"
+            diag = SimpleNamespace(schema_name="public", table_name="subjects")
+
+        stream = io.StringIO()
+        handler = logging.StreamHandler(stream)
+        handler.setFormatter(app_module.StructuredJsonFormatter())
+        previous_handlers = app_module.APP_LOGGER.handlers[:]
+        previous_disabled = app_module.APP_LOGGER.disabled
+        app_module.APP_LOGGER.handlers[:] = [handler]
+        app_module.APP_LOGGER.disabled = False
+        try:
+            app_module.log_failure(
+                "notes_load_failed",
+                FakeUndefinedTable("connection password and submitted content"),
+            )
+        finally:
+            app_module.APP_LOGGER.handlers[:] = previous_handlers
+            app_module.APP_LOGGER.disabled = previous_disabled
+
+        output = stream.getvalue()
+        event = json.loads(output.strip())
+        self.assertEqual(event["sqlstate"], "42P01")
+        self.assertEqual(event["database_schema"], "public")
+        self.assertEqual(event["database_relation"], "subjects")
+        self.assertNotIn("connection password", output)
+        self.assertNotIn("submitted content", output)
 
     def test_structured_formatter_ignores_sensitive_messages_and_fields(self):
         record = logging.LogRecord(

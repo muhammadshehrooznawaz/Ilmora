@@ -20,3 +20,13 @@ desktop.ini
 
 # Python cache
 .pytest_cache/
+
+# Ilmora local diagnostic files
+ilmora-cookies.txt
+ilmora-login.html
+ilmora-post-headers.txt
+ilmora-post-response.txt
+backend/*.diagnostic-backup
+backend/ilmora_local_data.sql
+backend/reset_student_password.py
+
