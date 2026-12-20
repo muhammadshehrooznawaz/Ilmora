@@ -100,6 +100,10 @@ if APP_ENV not in {"development", "testing", "production"}:
         "APP_ENV must be development, testing, or production."
     )
 IS_PRODUCTION = APP_ENV == "production"
+IS_VERCEL = (
+    os.getenv("VERCEL", "").strip() == "1"
+    or bool(os.getenv("VERCEL_PROJECT_PRODUCTION_URL", "").strip())
+)
 RATE_LIMIT_STORAGE_URI = os.getenv("RATELIMIT_STORAGE_URI", "memory://")
 
 
@@ -133,8 +137,16 @@ TRUSTED_HOSTS = [
     for host in trusted_hosts_value.split(",")
     if host.strip()
 ]
+vercel_production_host = os.getenv("VERCEL_PROJECT_PRODUCTION_URL", "").strip()
+if vercel_production_host:
+    # This Vercel system variable is the stable production domain. Do not add
+    # VERCEL_URL here: it is unique to each deployment, including previews.
+    TRUSTED_HOSTS.append(vercel_production_host)
+TRUSTED_HOSTS = list(dict.fromkeys(TRUSTED_HOSTS))
 if IS_PRODUCTION and not TRUSTED_HOSTS:
-    raise RuntimeError("Production requires a TRUSTED_HOSTS allowlist.")
+    raise RuntimeError(
+        "Production requires TRUSTED_HOSTS or VERCEL_PROJECT_PRODUCTION_URL."
+    )
 if any(
     "*" in host or "/" in host or " " in host
     for host in TRUSTED_HOSTS
@@ -150,12 +162,14 @@ if IS_PRODUCTION:
             "Production RATELIMIT_STORAGE_URI must be a valid Redis URL."
         ) from None
     if (
-        storage_uri.scheme not in {"redis", "rediss"}
+        storage_uri.scheme != "rediss"
         or not storage_uri.hostname
+        or not storage_uri.username
+        or not storage_uri.password
         or (storage_port is not None and not 1 <= storage_port <= 65535)
     ):
         raise RuntimeError(
-            "Production requires RATELIMIT_STORAGE_URI to identify a Redis service."
+            "Production RATELIMIT_STORAGE_URI must be an authenticated TLS Redis TCP URL."
         )
     validate_database_configuration(require_tls=True)
 
@@ -340,14 +354,27 @@ def validate_note_pdf(uploaded_file):
     pdf_content = uploaded_file.stream.read(MAX_NOTE_PDF_SIZE + 1)
     uploaded_file.stream.seek(0)
 
+    validation_error = validate_note_pdf_content(pdf_content)
+    if validation_error:
+        return None, validation_error
+
+    return f"{uuid.uuid4().hex}.pdf", None
+
+
+def validate_note_pdf_content(pdf_content):
+    if not isinstance(pdf_content, (bytes, bytearray)):
+        return "The uploaded file is not a valid PDF document."
+    if len(pdf_content) > MAX_NOTE_PDF_SIZE:
+        return "PDF uploads must be 5 MB or smaller."
+
     try:
         reader = PdfReader(BytesIO(pdf_content), strict=True)
         if len(reader.pages) < 1:
-            return None, "The uploaded PDF must contain at least one page."
+            return "The uploaded PDF must contain at least one page."
     except Exception:
-        return None, "The uploaded file is not a valid PDF document."
+        return "The uploaded file is not a valid PDF document."
 
-    return f"{uuid.uuid4().hex}.pdf", None
+    return None
 
 
 def password_session_verifier(password_hash):
@@ -768,6 +795,40 @@ def database_test():
         connection.close()
 
 
+@app.route("/notes/pdf-upload-url", methods=["POST"])
+@admin_required
+def create_note_pdf_upload_url():
+    if not IS_VERCEL or NOTE_STORAGE_BACKEND != "upstash_blob":
+        abort(404)
+
+    payload = request.get_json(silent=True)
+    if not isinstance(payload, dict):
+        return jsonify(error="Invalid PDF upload request."), 400
+
+    original_name = secure_filename(str(payload.get("filename", "")))
+    size = payload.get("size")
+    if not original_name.lower().endswith(".pdf"):
+        return jsonify(error="Please select a valid PDF file."), 400
+    if isinstance(size, bool) or not isinstance(size, int) or not 1 <= size <= MAX_NOTE_PDF_SIZE:
+        return jsonify(error="PDF uploads must be 5 MB or smaller."), 400
+
+    filename = f"{uuid.uuid4().hex}.pdf"
+    try:
+        upload = get_note_storage().create_signed_upload(filename, size)
+    except NoteStorageError as error:
+        log_failure("note_attachment_upload_signing_failed", error)
+        return jsonify(error="PDF upload is temporarily unavailable."), 503
+
+    session["_pending_note_upload"] = filename
+    response = jsonify(
+        filename=filename,
+        upload_url=upload["url"],
+        headers=upload["headers"],
+    )
+    response.headers["Cache-Control"] = "private, no-store"
+    return response
+
+
 @app.route("/attachments/notes/<filename>")
 def serve_note_attachment(filename):
 
@@ -814,6 +875,45 @@ def serve_note_attachment(filename):
 
     if attachment_status != "published" and session.get("role") != "admin":
         abort(404)
+
+    if IS_VERCEL and NOTE_STORAGE_BACKEND == "upstash_blob":
+        try:
+            download_url = get_note_storage().create_signed_download(
+                filename,
+                download_name="study-material.pdf",
+            )
+        except NoteStorageError as error:
+            log_failure("note_attachment_storage_failed", error)
+            return "Attachment storage is temporarily unavailable.", 503
+
+        if download_url is None:
+            # Vercel deployments may still carry older packaged local files.
+            # Keep the authorization route as the only path to those bytes.
+            try:
+                pdf_content = LocalNoteStorage(NOTE_UPLOAD_FOLDER).read(filename)
+                if pdf_content is None:
+                    pdf_content = LocalNoteStorage(LEGACY_NOTE_UPLOAD_FOLDER).read(filename)
+            except NoteStorageError as error:
+                log_failure("note_attachment_storage_failed", error)
+                return "Attachment storage is temporarily unavailable.", 503
+
+            if pdf_content is None:
+                abort(404)
+
+            response = send_file(
+                BytesIO(pdf_content),
+                mimetype="application/pdf",
+                as_attachment=True,
+                download_name="study-material.pdf",
+            )
+            response.headers["Cache-Control"] = "private, no-store"
+            response.headers["X-Content-Type-Options"] = "nosniff"
+            return response
+
+        response = redirect(download_url, code=302)
+        response.headers["Cache-Control"] = "private, no-store"
+        response.headers["X-Content-Type-Options"] = "nosniff"
+        return response
 
     try:
         pdf_content = get_note_storage().read(filename)
@@ -3300,14 +3400,40 @@ def admin_notes():
 )
 @admin_required
 def add_notes():
+    stored_attachment_name = None
+    note_storage = None
+    attachment_committed = False
+
+    remote_attachment_name = request.form.get(
+        "uploaded_note_filename", ""
+    ).strip() if request.method == "POST" else ""
+    if (
+        remote_attachment_name
+        and IS_VERCEL
+        and NOTE_STORAGE_BACKEND == "upstash_blob"
+        and session.get("_pending_note_upload") == remote_attachment_name
+        and re.fullmatch(r"[0-9a-f]{32}\.pdf", remote_attachment_name)
+    ):
+        stored_attachment_name = remote_attachment_name
+        try:
+            note_storage = get_note_storage()
+        except NoteStorageError as error:
+            log_failure("note_attachment_storage_failed", error)
+            session.pop("_pending_note_upload", None)
+            flash("PDF storage is temporarily unavailable. Please try again.", "error")
+            return redirect(url_for("add_notes")), 503
 
     connection = get_db_connection()
 
     if connection is None:
-        return "Database Connection Failed!", 500
+        if stored_attachment_name and note_storage is not None:
+            try:
+                note_storage.delete(stored_attachment_name)
+            except NoteStorageError as cleanup_error:
+                log_failure("note_attachment_cleanup_failed", cleanup_error)
+            session.pop("_pending_note_upload", None)
+        return "Database Connection Failed!", 503
 
-    stored_attachment_name = None
-    note_storage = None
     try:
         cursor = connection.cursor(
             cursor_factory=RealDictCursor
@@ -3332,7 +3458,8 @@ def add_notes():
 
             return render_template(
                 "add-notes.html",
-                lessons=lessons_data
+                lessons=lessons_data,
+                vercel_direct_upload=IS_VERCEL,
             )
 
         # Receive form data
@@ -3371,7 +3498,8 @@ def add_notes():
 
             return render_template(
                 "add-notes.html",
-                lessons=lessons_data
+                lessons=lessons_data,
+                vercel_direct_upload=IS_VERCEL,
             )
 
         if status not in ("published", "draft"):
@@ -3408,7 +3536,44 @@ def add_notes():
         file_url = None
         uploaded_file = request.files.get("note_file")
 
-        if uploaded_file and uploaded_file.filename:
+        if remote_attachment_name:
+            if (
+                not IS_VERCEL
+                or NOTE_STORAGE_BACKEND != "upstash_blob"
+                or stored_attachment_name != remote_attachment_name
+                or (uploaded_file and uploaded_file.filename)
+            ):
+                flash("The uploaded PDF is no longer valid. Please select it again.", "error")
+                cursor.close()
+                return render_template(
+                    "add-notes.html",
+                    lessons=lessons_data,
+                    vercel_direct_upload=IS_VERCEL,
+                ), 400
+
+            pdf_content = note_storage.read(remote_attachment_name)
+            if pdf_content is None:
+                flash("The uploaded PDF could not be found. Please select it again.", "error")
+                cursor.close()
+                return render_template(
+                    "add-notes.html",
+                    lessons=lessons_data,
+                    vercel_direct_upload=IS_VERCEL,
+                ), 400
+
+            upload_error = validate_note_pdf_content(pdf_content)
+            if upload_error:
+                flash(upload_error, "error")
+                cursor.close()
+                return render_template(
+                    "add-notes.html",
+                    lessons=lessons_data,
+                    vercel_direct_upload=IS_VERCEL,
+                ), 400
+
+            file_url = f"/attachments/notes/{remote_attachment_name}"
+
+        elif uploaded_file and uploaded_file.filename:
             unique_name, upload_error = validate_note_pdf(uploaded_file)
 
             if upload_error:
@@ -3452,6 +3617,9 @@ def add_notes():
         new_note = cursor.fetchone()
 
         connection.commit()
+        attachment_committed = True
+        if stored_attachment_name:
+            session.pop("_pending_note_upload", None)
         cursor.close()
 
         flash(
@@ -3464,12 +3632,6 @@ def add_notes():
     except Exception as error:
         connection.rollback()
 
-        if stored_attachment_name and note_storage is not None:
-            try:
-                note_storage.delete(stored_attachment_name)
-            except NoteStorageError as cleanup_error:
-                log_failure("note_attachment_cleanup_failed", cleanup_error)
-
         log_failure("add_study_notes_failed", error)
 
         flash(
@@ -3480,6 +3642,13 @@ def add_notes():
         return redirect(url_for("add_notes"))
 
     finally:
+        if stored_attachment_name and note_storage is not None and not attachment_committed:
+            try:
+                note_storage.delete(stored_attachment_name)
+            except NoteStorageError as cleanup_error:
+                log_failure("note_attachment_cleanup_failed", cleanup_error)
+            if session.get("_pending_note_upload") == stored_attachment_name:
+                session.pop("_pending_note_upload", None)
         connection.close()
 
 

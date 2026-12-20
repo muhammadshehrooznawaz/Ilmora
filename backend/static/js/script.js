@@ -44,6 +44,80 @@ if (courseSearch) {
 
 // ILMORA ENROLLMENT FORM
 
+// Vercel functions have a request body limit below the application's 5 MB
+// PDF limit. Upload selected PDFs directly to private Blob storage with a
+// short-lived, one-object URL, then submit the small note form to Flask.
+const addNotesForm = document.getElementById("addNotesForm");
+
+if (addNotesForm && addNotesForm.dataset.vercelDirectUpload === "true") {
+    addNotesForm.addEventListener("submit", async function (event) {
+        const fileInput = document.getElementById("noteFile");
+        const file = fileInput && fileInput.files[0];
+
+        if (!file) {
+            return;
+        }
+
+        event.preventDefault();
+
+        const status = document.getElementById("noteUploadStatus");
+        const uploadedFilename = document.getElementById("uploadedNoteFilename");
+        const csrfInput = addNotesForm.querySelector('input[name="csrf_token"]');
+        const submitButton = addNotesForm.querySelector('button[type="submit"]');
+
+        if (!file.name.toLowerCase().endsWith(".pdf") || file.size > 5 * 1024 * 1024) {
+            status.textContent = "Choose a PDF file no larger than 5 MB.";
+            return;
+        }
+
+        if (!csrfInput || !addNotesForm.dataset.uploadUrl) {
+            status.textContent = "PDF upload is unavailable. Please refresh and try again.";
+            return;
+        }
+
+        if (submitButton) {
+            submitButton.disabled = true;
+        }
+        status.textContent = "Uploading PDF securely…";
+
+        try {
+            const signingResponse = await fetch(addNotesForm.dataset.uploadUrl, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "X-CSRFToken": csrfInput.value
+                },
+                body: JSON.stringify({ filename: file.name, size: file.size })
+            });
+
+            const uploadGrant = await signingResponse.json();
+            if (!signingResponse.ok) {
+                throw new Error(uploadGrant.error || "Could not prepare the PDF upload.");
+            }
+
+            const uploadResponse = await fetch(uploadGrant.upload_url, {
+                method: "PUT",
+                headers: uploadGrant.headers,
+                body: file
+            });
+
+            if (!uploadResponse.ok) {
+                throw new Error("The PDF upload did not complete. Please try again.");
+            }
+
+            uploadedFilename.value = uploadGrant.filename;
+            fileInput.value = "";
+            status.textContent = "PDF uploaded. Saving study note…";
+            HTMLFormElement.prototype.submit.call(addNotesForm);
+        } catch (error) {
+            status.textContent = error.message || "PDF upload failed. Please try again.";
+            if (submitButton) {
+                submitButton.disabled = false;
+            }
+        }
+    });
+}
+
 // ==========================================
 // ILMORA LOGIN FORM
 // ==========================================

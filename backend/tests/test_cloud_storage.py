@@ -36,6 +36,8 @@ class FakeBlobBucket:
         self.objects = {}
         self.public = public
         self.deleted = []
+        self.signed_uploads = []
+        self.signed_reads = []
 
     def put(self, key, content, **kwargs):
         self.objects[key] = bytes(content)
@@ -53,6 +55,17 @@ class FakeBlobBucket:
     def delete(self, key):
         self.deleted.append(key)
         self.objects.pop(key, None)
+
+    def signed_upload_url(self, key, **kwargs):
+        self.signed_uploads.append((key, kwargs))
+        return SimpleNamespace(
+            url="https://private-upload.invalid/signed-object",
+            headers={"content-type": kwargs["content_type"], "content-length": str(kwargs["size"])},
+        )
+
+    def signed_read_url(self, key, **kwargs):
+        self.signed_reads.append((key, kwargs))
+        return SimpleNamespace(url="https://private-download.invalid/temporary-object")
 
 
 class StorageConfigurationTests(unittest.TestCase):
@@ -79,7 +92,7 @@ class StorageConfigurationTests(unittest.TestCase):
         environment.update({
             "APP_ENV": "production",
             "SECRET_KEY": "test-only-secret-value-not-for-production",
-            "RATELIMIT_STORAGE_URI": "rediss://redis.example.test:6379/0",
+            "RATELIMIT_STORAGE_URI": "rediss://default:test-only-token@redis.example.test:6379/0",
             "TRUSTED_HOSTS": "ilmora.onrender.com",
             "DB_HOST": "db.example.test",
             "DB_PORT": "5432",
@@ -109,7 +122,7 @@ class StorageConfigurationTests(unittest.TestCase):
         environment.update({
             "APP_ENV": "production",
             "SECRET_KEY": "test-only-secret-value-not-for-production",
-            "RATELIMIT_STORAGE_URI": "rediss://redis.example.test:6379/0",
+            "RATELIMIT_STORAGE_URI": "rediss://default:test-only-token@redis.example.test:6379/0",
             "TRUSTED_HOSTS": "ilmora.onrender.com",
             "DB_HOST": "db.example.test",
             "DB_PORT": "5432",
@@ -159,6 +172,30 @@ class StorageAdapterTests(unittest.TestCase):
         storage.delete(VALID_FILENAME)
         self.assertNotIn("notes/" + VALID_FILENAME, bucket.objects)
 
+    def test_private_blob_signed_upload_and_download_are_scoped_and_short_lived(self):
+        bucket = FakeBlobBucket()
+        storage = UpstashBlobNoteStorage(bucket)
+        upload = storage.create_signed_upload(VALID_FILENAME, 1234)
+        bucket.objects["notes/" + VALID_FILENAME] = valid_pdf_bytes()
+        download = storage.create_signed_download(
+            VALID_FILENAME, download_name="study-material.pdf"
+        )
+
+        self.assertEqual(upload["url"], "https://private-upload.invalid/signed-object")
+        self.assertEqual(upload["headers"]["content-type"], "application/pdf")
+        upload_call = bucket.signed_uploads[0][1]
+        self.assertEqual(upload_call["expires_in"], 300)
+        self.assertEqual(upload_call["size"], 1234)
+        self.assertFalse(upload_call["allow_overwrite"])
+        self.assertEqual(download, "https://private-download.invalid/temporary-object")
+        self.assertEqual(bucket.signed_reads[0][1]["expires_in"], 300)
+        self.assertEqual(bucket.signed_reads[0][1]["download_as"], "study-material.pdf")
+
+    def test_signed_upload_rejects_public_bucket(self):
+        storage = UpstashBlobNoteStorage(FakeBlobBucket(public=True))
+        with self.assertRaises(NoteStorageError):
+            storage.create_signed_upload(VALID_FILENAME, 1234)
+
     def test_public_bucket_is_rejected_before_attachment_bytes_are_written(self):
         bucket = FakeBlobBucket(public=True)
         storage = UpstashBlobNoteStorage(bucket)
@@ -193,6 +230,50 @@ class AttachmentRouteTests(unittest.TestCase):
         self.client = app_module.app.test_client()
         app_module.APP_LOGGER.disabled = True
 
+    def test_admin_can_request_a_short_lived_scoped_upload_url(self):
+        bucket = FakeBlobBucket()
+        storage = UpstashBlobNoteStorage(bucket)
+        with app_module.app.test_request_context(
+            "/notes/pdf-upload-url",
+            method="POST",
+            json={"filename": "lesson.pdf", "size": 1234},
+        ):
+            from flask import session
+            session.update(user_id=10, role="admin")
+            with patch.object(app_module, "IS_VERCEL", True), patch.object(
+                app_module, "NOTE_STORAGE_BACKEND", "upstash_blob"
+            ), patch.object(app_module, "get_note_storage", return_value=storage):
+                response = app_module.app.view_functions[
+                    "create_note_pdf_upload_url"
+                ]()
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.headers["Cache-Control"], "private, no-store")
+        self.assertRegex(response.json["filename"], r"^[0-9a-f]{32}\.pdf$")
+        self.assertIn("upload_url", response.json)
+        self.assertFalse(bucket.signed_uploads[0][1]["allow_overwrite"])
+
+    def test_guest_cannot_request_note_upload_url(self):
+        with app_module.app.test_request_context(
+            "/notes/pdf-upload-url",
+            method="POST",
+            json={"filename": "lesson.pdf", "size": 1234},
+        ):
+            response = app_module.app.view_functions[
+                "create_note_pdf_upload_url"
+            ]()
+
+        self.assertEqual(response.status_code, 302)
+        self.assertIn("/login", response.location)
+
+    def test_note_upload_url_route_rejects_missing_csrf_token(self):
+        response = self.client.post(
+            "/notes/pdf-upload-url",
+            json={"filename": "lesson.pdf", "size": 1234},
+        )
+
+        self.assertEqual(response.status_code, 400)
+
     def test_published_blob_attachment_is_authorized_and_sent_as_download(self):
         bucket = FakeBlobBucket()
         storage = UpstashBlobNoteStorage(bucket)
@@ -212,6 +293,64 @@ class AttachmentRouteTests(unittest.TestCase):
         self.assertIn("attachment", response.headers["Content-Disposition"])
         self.assertEqual(response.headers["X-Content-Type-Options"], "nosniff")
         self.assertNotIn(b"blob.upstash", response.data)
+        response.close()
+
+    def test_vercel_published_blob_download_authorizes_then_redirects_to_signed_url(self):
+        bucket = FakeBlobBucket()
+        bucket.objects["notes/" + VALID_FILENAME] = valid_pdf_bytes()
+        storage = UpstashBlobNoteStorage(bucket)
+        with patch.object(
+            app_module,
+            "get_db_connection",
+            return_value=app_module_test_connection({"status": "published"}),
+        ), patch.object(app_module, "get_note_storage", return_value=storage), patch.object(
+            app_module, "NOTE_STORAGE_BACKEND", "upstash_blob"
+        ), patch.object(app_module, "IS_VERCEL", True):
+            response = self.client.get(f"/attachments/notes/{VALID_FILENAME}")
+
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(
+            response.headers["Location"],
+            "https://private-download.invalid/temporary-object",
+        )
+        self.assertEqual(response.headers["Cache-Control"], "private, no-store")
+        self.assertEqual(response.headers["X-Content-Type-Options"], "nosniff")
+        self.assertEqual(len(bucket.signed_reads), 1)
+
+    def test_vercel_draft_blob_does_not_issue_signed_url_to_guest(self):
+        bucket = FakeBlobBucket()
+        storage = UpstashBlobNoteStorage(bucket)
+        with patch.object(
+            app_module,
+            "get_db_connection",
+            return_value=app_module_test_connection({"status": "draft"}),
+        ), patch.object(app_module, "get_note_storage", return_value=storage), patch.object(
+            app_module, "NOTE_STORAGE_BACKEND", "upstash_blob"
+        ), patch.object(app_module, "IS_VERCEL", True):
+            response = self.client.get(f"/attachments/notes/{VALID_FILENAME}")
+
+        self.assertEqual(response.status_code, 404)
+        self.assertEqual(bucket.signed_reads, [])
+
+    def test_vercel_serves_legacy_local_attachment_only_through_authorized_route(self):
+        content = valid_pdf_bytes()
+        with tempfile.TemporaryDirectory() as directory:
+            (Path(directory) / VALID_FILENAME).write_bytes(content)
+            with patch.object(
+                app_module,
+                "get_db_connection",
+                return_value=app_module_test_connection({"status": "published"}),
+            ), patch.object(app_module, "get_note_storage", return_value=UpstashBlobNoteStorage(FakeBlobBucket())), patch.object(
+                app_module, "NOTE_STORAGE_BACKEND", "upstash_blob"
+            ), patch.object(app_module, "IS_VERCEL", True), patch.object(
+                app_module, "NOTE_UPLOAD_FOLDER", Path(directory)
+            ):
+                response = self.client.get(f"/attachments/notes/{VALID_FILENAME}")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.data, content)
+        self.assertIn("attachment", response.headers["Content-Disposition"])
+        self.assertEqual(response.headers["Cache-Control"], "private, no-store")
         response.close()
 
     def test_blob_failure_returns_generic_service_error(self):
@@ -420,6 +559,100 @@ class AttachmentRouteTests(unittest.TestCase):
         self.assertEqual(result.status_code, 302)
         self.assertEqual(database.rollbacks, 1)
         self.assertEqual(len(storage.saved), 1)
+
+    def test_remote_upload_is_deleted_if_note_insert_fails(self):
+        class FailingCursor:
+            def execute(self, query, params=None):
+                if "INSERT INTO notes" in " ".join(query.split()):
+                    raise RuntimeError("simulated database failure")
+
+            def fetchall(self):
+                return [{"lesson_id": 5, "lesson_title": "Lesson", "subject_title": "Subject"}]
+
+            def fetchone(self):
+                return {"lesson_id": 5, "subject_id": 9}
+
+            def close(self):
+                pass
+
+        class FailingConnection:
+            def __init__(self):
+                self.rollbacks = 0
+
+            def cursor(self, **kwargs):
+                return FailingCursor()
+
+            def rollback(self):
+                self.rollbacks += 1
+
+            def close(self):
+                pass
+
+        class RemoteStorage:
+            def __init__(self):
+                self.deleted = []
+
+            def read(self, filename):
+                return valid_pdf_bytes()
+
+            def delete(self, filename):
+                self.deleted.append(filename)
+
+        filename = "b" * 32 + ".pdf"
+        database = FailingConnection()
+        storage = RemoteStorage()
+        with app_module.app.test_request_context(
+            "/add-notes.html",
+            method="POST",
+            data={
+                "note_title": "Test note",
+                "lesson_id": "5",
+                "description": "Description",
+                "content": "Lesson text",
+                "status": "draft",
+                "uploaded_note_filename": filename,
+            },
+        ):
+            from flask import session
+            session.update(user_id=10, role="admin", _pending_note_upload=filename)
+            with patch.object(app_module, "get_db_connection", return_value=database), patch.object(
+                app_module, "get_note_storage", return_value=storage
+            ), patch.object(app_module, "IS_VERCEL", True), patch.object(
+                app_module, "NOTE_STORAGE_BACKEND", "upstash_blob"
+            ):
+                result = app_module.app.view_functions["add_notes"]()
+
+        self.assertEqual(result.status_code, 302)
+        self.assertEqual(database.rollbacks, 1)
+        self.assertEqual(storage.deleted, [filename])
+
+    def test_remote_upload_is_deleted_if_database_connection_is_unavailable(self):
+        filename = "c" * 32 + ".pdf"
+
+        class RemoteStorage:
+            def __init__(self):
+                self.deleted = []
+
+            def delete(self, object_name):
+                self.deleted.append(object_name)
+
+        storage = RemoteStorage()
+        with app_module.app.test_request_context(
+            "/add-notes.html",
+            method="POST",
+            data={"uploaded_note_filename": filename},
+        ):
+            from flask import session
+            session.update(user_id=10, role="admin", _pending_note_upload=filename)
+            with patch.object(app_module, "get_db_connection", return_value=None), patch.object(
+                app_module, "get_note_storage", return_value=storage
+            ), patch.object(app_module, "IS_VERCEL", True), patch.object(
+                app_module, "NOTE_STORAGE_BACKEND", "upstash_blob"
+            ):
+                result = app_module.app.view_functions["add_notes"]()
+
+        self.assertEqual(result[1], 503)
+        self.assertEqual(storage.deleted, [filename])
 
 
 def app_module_test_connection(row):

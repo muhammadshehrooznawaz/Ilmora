@@ -116,6 +116,39 @@ class UpstashBlobNoteStorage:
         except Exception as error:
             raise NoteStorageError("Could not store the attachment.") from error
 
+    def create_signed_upload(self, filename, size):
+        key = self._key(filename)
+        try:
+            if self.bucket.public_url(key) is not None:
+                raise NoteStorageError("The attachment bucket must be private.")
+            upload = self.bucket.signed_upload_url(
+                key,
+                expires_in=300,
+                content_type="application/pdf",
+                size=size,
+                allow_overwrite=False,
+            )
+            return {"url": upload.url, "headers": dict(upload.headers)}
+        except Exception as error:
+            raise NoteStorageError("Could not prepare the attachment upload.") from error
+
+    def create_signed_download(self, filename, download_name):
+        key = self._key(filename)
+        try:
+            if self.bucket.public_url(key) is not None:
+                raise NoteStorageError("The attachment bucket must be private.")
+            if not self.bucket.exists(key):
+                return None
+            download = self.bucket.signed_read_url(
+                key,
+                expires_in=300,
+                download_as=download_name,
+                content_type="application/pdf",
+            )
+            return download.url
+        except Exception as error:
+            raise NoteStorageError("Could not prepare the attachment download.") from error
+
     def read(self, filename):
         key = self._key(filename)
         try:

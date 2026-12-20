@@ -13,8 +13,8 @@ Configure deployment environment variables outside source control:
 - `SECRET_KEY` with a randomly generated value of at least 32 characters
 - `TRUSTED_HOSTS` as a comma-separated allowlist of the Render hostname and
   any custom host names
-- `RATELIMIT_STORAGE_URI` using the shared Redis service's `redis://` or
-  `rediss://` URL
+- `RATELIMIT_STORAGE_URI` using the shared Redis service's authenticated
+  `rediss://` URL (TLS is required in production)
 - `NOTE_STORAGE_BACKEND=upstash_blob`
 - `UPSTASH_BLOB_TOKEN` from a **private** Upstash Blob bucket
 - `DATABASE_URL` from Neon, using its pooled hostname and TLS enabled; or the
@@ -27,6 +27,56 @@ Configure deployment environment variables outside source control:
 - `TRUST_PROXY_HEADERS=true` and `TRUSTED_PROXY_COUNT` set to the verified
   number of trusted proxy hops. The Render blueprint uses one hop; confirm
   this against the active service's proxy path before enabling it.
+
+## Vercel deployment
+
+Set the Vercel project Root Directory to the repository root. The root
+`pyproject.toml` points Vercel's Python runtime to `backend.app:app`, and the
+root `requirements.txt` includes the pinned backend dependencies. Vercel loads
+the Flask WSGI application directly; it does not use the Render Waitress
+startup command. Keep Python's default Vercel runtime version or select a
+supported Python version in the project configuration.
+
+Vercel serves files from the root `public/` directory through its CDN. The
+project keeps deployment copies of `backend/static/css/style.css` and
+`backend/static/js/script.js` at `public/static/`, matching the URLs generated
+by Flask. Keep those copies synchronized when either backend static source
+file changes. Templates remain in `backend/templates` and are loaded by Flask.
+
+The app accepts PDFs up to 5 MB, while Vercel Functions normally cap request
+bodies at 4.5 MB. On Vercel, admins upload PDFs directly from the browser to
+the private Upstash Blob bucket using a short-lived URL scoped to one generated
+object name and the exact PDF size/type. Flask issues that URL only to an
+authenticated admin, then validates the stored PDF structure before recording
+the note. Configure the bucket's CORS allowlist to include
+`https://ilmora-seven.vercel.app` (and any other permanent app domain) if the
+bucket does not allow that origin by default. Downloads first pass through the
+Flask attachment authorization route, which then redirects to an object-scoped
+signed read URL that expires after five minutes. The URL is temporary and is
+not stored in PostgreSQL.
+
+Enable access to Vercel system environment variables in the project settings.
+The app adds `VERCEL_PROJECT_PRODUCTION_URL` to its trusted-host allowlist,
+which gives the stable production domain (including `ilmora-seven.vercel.app`)
+without trusting each temporary deployment URL. The app does not add
+`VERCEL_URL`, since that name is deployment-specific. Set `TRUSTED_HOSTS` for
+any additional permanent custom domains.
+
+Set `RATELIMIT_STORAGE_URI` in Vercel's Production environment to the
+authenticated TLS Redis **TCP** URL for the Upstash database. Production
+configuration requires the `rediss://` scheme, a host, and Redis credentials.
+The limiter reads `RATELIMIT_STORAGE_URI` directly. Upstash's
+`UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` are HTTP API settings
+and are not used by Flask-Limiter's Redis storage backend; setting only those
+two variables will not configure the limiter.
+
+Also set the production environment variables listed above: `APP_ENV`,
+`SECRET_KEY`, `DATABASE_URL` (or the individual `DB_*` connection settings),
+`DB_SSLMODE`, `NOTE_STORAGE_BACKEND`, and `UPSTASH_BLOB_TOKEN`. `APP_ENV` must
+be `production`; `DB_SSLMODE` must enable TLS. Keep all secret values in
+Vercel's environment settings, never in the repository. Vercel's local
+filesystem is ephemeral, so production note attachments must use the private
+Upstash Blob backend.
 
 ## Render Free startup
 

@@ -17,7 +17,7 @@ class ProductionConfigurationTests(unittest.TestCase):
         environment.update({
             "APP_ENV": "production",
             "SECRET_KEY": "test-only-secret-value-that-is-not-real",
-            "RATELIMIT_STORAGE_URI": "redis://localhost:6379/0",
+            "RATELIMIT_STORAGE_URI": "rediss://default:test-only-token@redis.example.test:6379/0",
             "TRUSTED_HOSTS": "ilmora.example.test",
             "DB_HOST": "",
             "DB_NAME": "",
@@ -55,8 +55,9 @@ class ProductionConfigurationTests(unittest.TestCase):
         environment.update({
             "APP_ENV": "production",
             "SECRET_KEY": "test-only-secret-value-that-is-not-real",
-            "RATELIMIT_STORAGE_URI": "redis://localhost:6379/0",
+            "RATELIMIT_STORAGE_URI": "rediss://default:test-only-token@redis.example.test:6379/0",
             "TRUSTED_HOSTS": "",
+            "VERCEL_PROJECT_PRODUCTION_URL": "",
             "DB_HOST": "",
             "DB_NAME": "",
             "DB_USER": "",
@@ -73,8 +74,86 @@ class ProductionConfigurationTests(unittest.TestCase):
         )
 
         self.assertNotEqual(result.returncode, 0)
-        self.assertIn("Production requires a TRUSTED_HOSTS allowlist", result.stderr)
+        self.assertIn(
+            "Production requires TRUSTED_HOSTS or VERCEL_PROJECT_PRODUCTION_URL",
+            result.stderr,
+        )
         self.assertNotIn("test-only-secret-value-that-is-not-real", result.stderr)
+
+    def test_production_rejects_non_tls_redis_url_without_echoing_it(self):
+        environment = os.environ.copy()
+        environment.update({
+            "APP_ENV": "production",
+            "SECRET_KEY": "test-only-secret-value-that-is-not-real",
+            "RATELIMIT_STORAGE_URI": "redis://default:test-only-token@redis.example.test:6379/0",
+            "TRUSTED_HOSTS": "ilmora.example.test",
+        })
+        result = subprocess.run(
+            [sys.executable, "-c", "import backend.app"],
+            cwd=PROJECT_ROOT,
+            env=environment,
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("authenticated TLS Redis TCP URL", result.stderr)
+        self.assertNotIn("test-only-token", result.stderr)
+
+    def test_vercel_stable_production_domain_is_trusted_not_preview_url(self):
+        environment = os.environ.copy()
+        environment.update({
+            "APP_ENV": "production",
+            "SECRET_KEY": "test-only-secret-value-that-is-not-real",
+            "RATELIMIT_STORAGE_URI": "rediss://default:test-only-token@redis.example.test:6379/0",
+            "TRUSTED_HOSTS": "",
+            "VERCEL_PROJECT_PRODUCTION_URL": "ilmora-seven.vercel.app",
+            "VERCEL_URL": "ilmora-git-preview-hash.vercel.app",
+            "DB_HOST": "db.example.test",
+            "DB_PORT": "5432",
+            "DB_NAME": "ilmora_test",
+            "DB_USER": "test_user",
+            "DB_PASSWORD": "test-only-password",
+            "DB_SSLMODE": "require",
+            "DATABASE_URL": "",
+            "NOTE_STORAGE_BACKEND": "upstash_blob",
+            "UPSTASH_BLOB_TOKEN": "test-only-blob-token",
+        })
+        result = subprocess.run(
+            [
+                sys.executable,
+                "-c",
+                "from backend.app import app; "
+                "print(','.join(app.config['TRUSTED_HOSTS']))",
+            ],
+            cwd=PROJECT_ROOT,
+            env=environment,
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("ilmora-seven.vercel.app", result.stdout)
+        self.assertNotIn("ilmora-git-preview-hash.vercel.app", result.stdout)
+
+    def test_vercel_entrypoint_and_static_assets_are_configured(self):
+        pyproject = (PROJECT_ROOT / "pyproject.toml").read_text(encoding="utf-8")
+        root_requirements = (PROJECT_ROOT / "requirements.txt").read_text(
+            encoding="utf-8"
+        )
+
+        self.assertIn('entrypoint = "backend.app:app"', pyproject)
+        self.assertIn("-r backend/requirements.txt", root_requirements)
+
+        for relative_path in (
+            Path("static/css/style.css"),
+            Path("static/js/script.js"),
+        ):
+            source = PROJECT_ROOT / "backend" / relative_path
+            deployed = PROJECT_ROOT / "public" / relative_path
+            self.assertEqual(deployed.read_bytes(), source.read_bytes())
 
     def test_local_database_configuration_keeps_libpq_tls_default(self):
         environment = {

@@ -108,8 +108,11 @@
                     method="POST"
                     action="{{ url_for('add_notes') }}"
                     enctype="multipart/form-data"
+                    data-vercel-direct-upload="{{ 'true' if vercel_direct_upload else 'false' }}"
+                    data-upload-url="{{ url_for('create_note_pdf_upload_url') if vercel_direct_upload else '' }}"
                 >
                     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <input type="hidden" name="uploaded_note_filename" id="uploadedNoteFilename" value="">
 
                     <!-- NOTE TITLE -->
                     <div class="add-course-field">
@@ -211,6 +214,8 @@
                             name="note_file"
                             accept=".pdf,application/pdf"
                         >
+
+                        <p id="noteUploadStatus" role="status" aria-live="polite"></p>
 
                     </div>
 
