@@ -213,7 +213,13 @@ class StructuredJsonFormatter(logging.Formatter):
         if request_id:
             payload["request_id"] = request_id
 
-        for field in ("status_code", "error_type"):
+        for field in (
+            "status_code",
+            "error_type",
+            "sqlstate",
+            "database_schema",
+            "database_relation",
+        ):
             value = getattr(record, field, None)
             if value is not None:
                 payload[field] = value
@@ -250,6 +256,17 @@ def log_failure(event, error, **safe_context):
         "error_type": type(error).__name__,
         **safe_context,
     }
+    sqlstate = getattr(error, "pgcode", None)
+    if isinstance(sqlstate, str) and re.fullmatch(r"[0-9A-Z]{5}", sqlstate):
+        fields["sqlstate"] = sqlstate
+    diagnostics = getattr(error, "diag", None)
+    for source_name, target_name in (
+        ("schema_name", "database_schema"),
+        ("table_name", "database_relation"),
+    ):
+        value = getattr(diagnostics, source_name, None)
+        if isinstance(value, str) and re.fullmatch(r"[A-Za-z_][A-Za-z0-9_$]{0,62}", value):
+            fields[target_name] = value
     APP_LOGGER.error(event, extra=fields)
 
 
@@ -1457,20 +1474,14 @@ def complete_lesson(lesson_id):
     key_func=get_remote_address,
     methods=["POST"]
 )
+
 def login():
 
     if request.method == "GET":
         return render_template("login.html")
 
-    email = request.form.get(
-        "email",
-        ""
-    ).strip().lower()
-
-    password = request.form.get(
-        "password",
-        ""
-    )
+    email = request.form.get("email", "").strip().lower()
+    password = request.form.get("password", "")
 
     if len(email) > 254 or len(password) > MAX_PASSWORD_LENGTH:
         return render_template(
@@ -1479,12 +1490,9 @@ def login():
         ), 400
 
     if not email or not password:
-
         return render_template(
             "login.html",
-            login_message=(
-                "Please enter your email and password."
-            )
+            login_message="Please enter your email and password."
         )
 
     connection = get_db_connection()
@@ -1492,10 +1500,15 @@ def login():
     if connection is None:
         return "Database Connection Failed!", 500
 
+    cursor = None
+    stage = "database_cursor"
+
     try:
         cursor = connection.cursor(
             cursor_factory=RealDictCursor
         )
+
+        stage = "user_lookup"
 
         cursor.execute("""
             SELECT
@@ -1511,34 +1524,32 @@ def login():
 
         user = cursor.fetchone()
 
-        cursor.close()
+        stage = "password_verification"
 
         if user is None or not check_password_hash(
             user["password_hash"],
             password
         ):
-
             return render_template(
                 "login.html",
                 login_message="Invalid email or password."
             )
 
         if not user["is_active"]:
-
             return render_template(
                 "login.html",
-                login_message=(
-                    "Your account is currently inactive."
-                )
+                login_message="Your account is currently inactive."
             )
 
-        # Clear previous session
+        stage = "session_creation"
+
         session.clear()
 
         session["user_id"] = user["user_id"]
         session["full_name"] = user["full_name"]
         session["email"] = user["email"]
         session["role"] = user["role"]
+
         session["_password_verifier"] = password_session_verifier(
             user["password_hash"]
         )
@@ -1546,32 +1557,44 @@ def login():
         if request.form.get("remember") == "on":
             session.permanent = True
 
-        # Admin redirect
-        if user["role"] == "admin":
+        stage = "redirect"
 
+        if user["role"] == "admin":
             return redirect(
-                url_for(
-                    "show_page",
-                    page="admin.html"
-                )
+                url_for("show_page", page="admin.html")
             )
 
-        # Student redirect
         return redirect(url_for("home"))
 
     except Exception as error:
-        log_failure("login_failed", error)
+        log_failure(
+            "login_failed",
+            error,
+            login_stage=stage
+        )
 
         return render_template(
             "login.html",
-            login_message=(
-                "Unable to log in. Please try again."
-            )
-        )
+            login_message="Unable to log in. Please try again."
+        ), 500
 
     finally:
-        connection.close()
+        if cursor is not None:
+            try:
+                cursor.close()
+            except Exception as error:
+                log_failure(
+                    "login_cursor_close_failed",
+                    error
+                )
 
+        try:
+            connection.close()
+        except Exception as error:
+            log_failure(
+                "login_connection_close_failed",
+                error
+            )
 
 # ==========================================
 # LOGOUT BACKEND
