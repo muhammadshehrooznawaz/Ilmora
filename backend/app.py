@@ -1496,10 +1496,31 @@ def login():
             login_message="Please enter your email and password."
         )
 
-    connection = get_db_connection()
+    stage = "database_connection"
+
+    try:
+        connection = get_db_connection()
+    except Exception as error:
+        log_failure(
+            "login_database_connection_error",
+            error,
+            login_stage=stage
+        )
+        return render_template(
+            "login.html",
+            login_message="Unable to log in. Please try again."
+        ), 500
 
     if connection is None:
-        return "Database Connection Failed!", 500
+        log_failure(
+            "login_database_connection_failed",
+            RuntimeError("Database connection unavailable"),
+            login_stage=stage
+        )
+        return render_template(
+            "login.html",
+            login_message="Unable to connect to the database. Please try again."
+        ), 503
 
     cursor = None
     stage = "database_cursor"
@@ -1885,7 +1906,13 @@ def add_course():
     connection = get_db_connection()
 
     if connection is None:
-        return "Database Connection Failed!", 500
+        flash(
+            "Unable to connect to the database. Please try again.",
+            "error"
+        )
+        return redirect(
+            url_for("show_page", page="add-course.html")
+        )
 
     try:
         cursor = connection.cursor(
