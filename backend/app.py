@@ -219,6 +219,7 @@ class StructuredJsonFormatter(logging.Formatter):
             "sqlstate",
             "database_schema",
             "database_relation",
+            "login_stage",
         ):
             value = getattr(record, field, None)
             if value is not None:
@@ -3728,3 +3729,5 @@ def show_page(page):
 
 if __name__ == "__main__":
     app.run(debug=app.config["DEBUG"])
+
+
