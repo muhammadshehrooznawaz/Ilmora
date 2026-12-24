@@ -522,6 +522,13 @@ def rate_limit_exceeded(error):
         ), 429
     return "Too many requests. Please try again later.", 429
 
+@app.errorhandler(500)
+def handle_internal_error(error):
+    original = getattr(error, "original_exception", None)
+    if original is not None:
+        log_failure("unhandled_500", original)
+    return "Internal Server Error", 500
+
 # Session settings
 app.config["SESSION_COOKIE_HTTPONLY"] = True
 app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
